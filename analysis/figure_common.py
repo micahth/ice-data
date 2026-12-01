@@ -5,7 +5,7 @@ from matplotlib.ticker import StrMethodFormatter
 import pandas as pd
 
 OLD_COLOR, NEW_COLOR = "#476a89", "#bc5a36"
-YEAR_STYLES = [("#476a89", "-"), ("#2a7f62", "--"),
+YEAR_STYLES = [("#476a89", "-"), ("#2a7f62", "-"),
                ("#bc5a36", "-"), ("#824fa0", "--")]
 
 
@@ -59,7 +59,7 @@ def plot_calendar_month_arrests(monthly, path):
                 linestyle=YEAR_STYLES[index % len(YEAR_STYLES)][1],
                 label=label)
     ax.set(ylabel="Arrest records per observed day", xlabel="Calendar month")
-ax.set_title("Monthly arrest pace by calendar month", pad=35)
+    ax.set_title("Monthly arrest pace by calendar month", pad=35)
     ax.set_xticks(range(1, 13), ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
     ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
