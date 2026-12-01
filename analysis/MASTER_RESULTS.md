@@ -90,11 +90,10 @@ before atomically replacing each file. No conversion from July 6 parquet is invo
 
 Follow the [full reproduction commands](../docs/reproduction.md#reproduce-published-results).
 `reproduce.py` rejects `ICE_DATA_DIR`, verifies all four CSVs, isolates generated
-files and all caches, and compares regenerated tables against the committed
-`HEAD` tables. A full-data run against revision
-`279e6e6e809871cd180b6dcde6de3bb388db4a0e` passed for the 30 tables present
-then. The runner has not been updated to generate the subsequently added ADP
-audit and forecast tables, so its current all-table comparison fails.
+files and all caches, runs the arrest and detention ADP pipelines, and compares
+regenerated tables against the committed `HEAD` tables. It also downloads the
+pinned published ADP source and verifies its checksum and size. The expanded
+full-data comparison has not yet been verified in this environment.
 Comparisons require the same filenames, columns and rows, ignoring row order,
 with absolute numeric tolerance `1e-6` and no relative tolerance; this is below
 the four/five-decimal rounding used for most tables. Text and missingness must
@@ -114,6 +113,10 @@ Use the [reproduction commands](../docs/reproduction.md#reproduce-published-resu
 | `03_facility_changes.py` | `facility_changes` (observed codes/activity, not ownership) |
 | `04_arrest_locations.py` | `arrests_by_state/aor/landmark`, `arrest_summary`, `arrest_criminality`, `monthly_arrests` |
 | `05_arrest_regressions.py` | `arrest_rate_panel`, `arrest_correlations`, `arrest_regressions`, `arrest_mde` |
+| `download_official_adp.py` | Pinned `data/ice_published_adp_monthly.csv`, `published_adp_revisions` |
+| `audit_detention_intervals.py` | `detention_interval_audit` |
+| `07_monthly_adp.py` | `monthly_adp_records`, `adp_series_reconciliation` |
+| `forecast_arrests.py`, `forecast_adp.py` | Arrest and ADP forecast backtests, metrics, projections, and tests |
 | `06_figures.py` | Monthly arrest chart, geography/operator charts, labeled detention scatter, arrest coefficient intervals |
 
 All tables live in `results/` as ordinary Git CSVs. `pytest` checks synthetic cohorts, boundary/censoring cases, covariance selection against statsmodels, confidence-interval arithmetic, download failure behavior, reproduction mismatch detection, lightweight EDA/figure execution and aggregate reconciliation. CI never hydrates raw LFS or contacts data services; use `reproduce.py` for the separate full-data check.
