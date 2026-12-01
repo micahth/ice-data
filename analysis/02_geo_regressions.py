@@ -18,7 +18,7 @@ from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
 # State name/abbreviation maps, file fetching, county population, region lookup and column checks.
-from geo_common import (ABBR_STATE, RESULTS, STATE_ABBR, fetch, load_county_pop, region_of, require_columns)
+from geo_common import (RESULTS, STATE_ABBR, fetch, load_county_pop, region_of, require_columns)
 # Average daily population and detention-interval builder, shared with script 01.
 from ice_lib import adp, build_intervals
 # End date of the FOIA data, used to cap open detention intervals.

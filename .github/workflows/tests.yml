@@ -1,26 +1,11 @@
-# Runs the analysis test suite and a syntax check whenever analysis code,
-# tests, dependencies, or this workflow change.
+# Runs the analysis test suite, syntax check, and lint on repository changes.
 name: Test analysis
 
 on:
-  # Run on pushes to main, but only when relevant files change.
   push:
     branches:
       - main
-    paths:
-      - 'analysis/**'
-      - 'tests/**'
-      - 'requirements.txt'
-      - '.github/workflows/tests.yml'   # Must match this file's actual name
-      - '.gitattributes'
-  # Run on pull requests that touch the same files.
   pull_request:
-    paths:
-      - 'analysis/**'
-      - 'tests/**'
-      - 'requirements.txt'
-      - '.github/workflows/tests.yml'
-      - '.gitattributes'
   # Allow manual runs from the Actions tab.
   workflow_dispatch:
 
@@ -64,8 +49,8 @@ jobs:
       - name: Check script syntax
         run: python -m compileall -q analysis tests
 
-      - name: Lint refactored and survival scripts
-        run: ruff check analysis/reproduce.py analysis/survival.py
+      - name: Lint Python code
+        run: ruff check .
 
       - name: Test helpers, synthetic data and result contracts
         run: python -m pytest -q
