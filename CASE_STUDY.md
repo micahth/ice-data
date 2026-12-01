@@ -46,7 +46,7 @@ The asymmetric treatment is a documented assumption: if old open records represe
 - Recorded arrests per day rose from about 359 to 909 (+153%) between windows.
 - The convicted-criminal share of arrest records fell from 43.0% to 33.1%.
 - Apprehensions shifted geographically (for example, Texas's share fell from 27.3% to 25.7% while Florida's rose from 7.4% to 10.1%); see the [Final Report](final_report.md).
-- None of the four primary 2025 lagged-outcome arrest-rate tests survived BH adjustment; the other 60 exposure terms are unadjusted sensitivity analyses. Detection limits, not nonsignificance alone, frame the uncertainty.
+- State arrest rates showed no clear link to unemployment, GDP growth or crime in the primary 2025 tests; the data cannot rule out smaller effects, or meaningful effects on crime.
 - The detention-population forecast did not beat the last-month baseline over the full published sample; see the [forecast](analysis/MASTER_RESULTS.md#portfolio-examples).
 - The results do not establish causality.
 
