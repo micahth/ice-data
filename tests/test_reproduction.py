@@ -13,6 +13,21 @@ import reproduce
 REPO = Path(__file__).resolve().parents[1]
 
 
+def test_reproduction_runs_adp_stages_after_their_inputs():
+    assert reproduce.SCRIPTS == (
+        "01_geo_detention_analysis.py",
+        "02_geo_regressions.py",
+        "03_facility_changes.py",
+        "04_arrest_locations.py",
+        "05_arrest_regressions.py",
+        "forecast_arrests.py",
+        "download_official_adp.py",
+        "audit_detention_intervals.py",
+        "07_monthly_adp.py",
+        "forecast_adp.py",
+    )
+
+
 def test_manifest_covers_exact_pipeline_inputs_and_matches_pinned_lfs_objects():
     manifest = download_data.published_manifest()
     assert set(manifest["files"]) == set(CSV_INPUTS["arrests"] + CSV_INPUTS["detention-stints"])

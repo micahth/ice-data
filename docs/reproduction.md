@@ -32,11 +32,13 @@ python analysis/reproduce.py --work-dir /tmp/ice-reproduction
 ```
 
 The workspace must not already exist. The runner verifies checksums, uses a
-fresh secondary-input cache, and runs scripts 01–05 and the arrest forecast.
-**The full comparison currently fails:** it compares every CSV in Git HEAD,
-but does not regenerate the newer detention ADP audit and forecast tables.
-It ignores row order and uses absolute numeric tolerance 1e-6. Logs and
+fresh secondary-input cache, runs scripts 01–05 and both forecast pipelines,
+downloads the pinned published ADP source, and regenerates the detention
+interval audit and monthly ADP series. It compares every result CSV in Git
+HEAD, ignoring row order and using absolute numeric tolerance 1e-6. Logs and
 regenerated tables stay in the workspace; tracked results are not overwritten.
+A successful full-data comparison prints a `PASS` message. The expanded
+full-data run has not yet been verified in this environment.
 
 Alternatively, hydrate and verify the same LFS objects:
 
@@ -55,6 +57,11 @@ python analysis/02_geo_regressions.py
 python analysis/03_facility_changes.py
 python analysis/04_arrest_locations.py
 python analysis/05_arrest_regressions.py
+python analysis/forecast_arrests.py
+python analysis/download_official_adp.py
+python analysis/audit_detention_intervals.py
+python analysis/07_monthly_adp.py
+python analysis/forecast_adp.py
 python analysis/06_figures.py
 ```
 
