@@ -13,7 +13,7 @@ import pandas as pd
 
 # Shared constants and helpers for the geographic analyses (paths, period windows,
 # operator classification, Census/CBSA loaders, column checks).
-from geo_common import (ANNUAL, CACHE, CUTOFF, ERAS, OPERATORS, PERIODS, REPO, RESULTS, TERRITORY, classify_operator,
+from geo_common import (CACHE, CUTOFF, ERAS, PERIODS, RESULTS, classify_operator,
                         fetch, load_cbsa_delineation, load_county_pop, period_population, region_of, require_columns)
 # Detention-specific helpers: average daily population, annualizing counts,
 # building detention intervals, and the right-censoring sensitivity check.
