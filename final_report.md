@@ -1,6 +1,9 @@
-# Arrest records fell in 2024, then rose sharply in 2025
+# Recorded arrests nearly tripled from 2024 to 2025
 
 Micah Holmquist | Deportation Data Project CSV exports dated July 24, 2026
+
+**Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.**
+These are arrest records, not unique people or completed removals.
 
 ## Question and motivation
 
