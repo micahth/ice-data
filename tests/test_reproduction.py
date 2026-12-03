@@ -49,7 +49,7 @@ def test_forecast_stage_uses_selected_runtime(tmp_path, monkeypatch, image):
 def test_manifest_covers_exact_pipeline_inputs_and_matches_pinned_lfs_objects():
     manifest = download_data.published_manifest()
     assert set(manifest["files"]) == set(CSV_INPUTS["arrests"] + CSV_INPUTS["detention-stints"])
-    guide = (REPO / "analysis/MASTER_RESULTS.md").read_text()
+    guide = (REPO / "docs/reproduction.md").read_text()
     for name, metadata in manifest["files"].items():
         pointer = subprocess.check_output(
             ["git", "show", f"{manifest['revision']}:data/{name}"], cwd=REPO, text=True,
