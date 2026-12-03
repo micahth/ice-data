@@ -28,6 +28,24 @@ def test_reproduction_runs_adp_stages_after_their_inputs():
     )
 
 
+@pytest.mark.parametrize("image", [None, "ice-data-forecast"])
+def test_forecast_stage_uses_selected_runtime(tmp_path, monkeypatch, image):
+    calls = []
+    monkeypatch.setattr(reproduce, "SCRIPTS", ("forecast_adp.py",))
+    monkeypatch.setattr(reproduce.subprocess, "run", lambda command, **kwargs: calls.append((command, kwargs)))
+    reproduce.run_scripts(tmp_path, tmp_path, image)
+    command, options = calls[0]
+    assert options["check"]
+    if image:
+        assert command[:9] == [
+            "docker", "run", "--rm", "--pull", "never", "--network", "none", "--platform", "linux/amd64",
+        ]
+        assert command[-1] == image
+        assert f"type=bind,src={tmp_path},dst=/work" in command
+    else:
+        assert command == [reproduce.sys.executable, str(tmp_path / "forecast_adp.py")]
+
+
 def test_manifest_covers_exact_pipeline_inputs_and_matches_pinned_lfs_objects():
     manifest = download_data.published_manifest()
     assert set(manifest["files"]) == set(CSV_INPUTS["arrests"] + CSV_INPUTS["detention-stints"])

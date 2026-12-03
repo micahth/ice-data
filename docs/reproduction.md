@@ -23,12 +23,14 @@ The published analysis uses the four July 24, 2026 CSVs listed with hashes,
 sizes and an immutable source revision in the
 [input manifest](../analysis/published_inputs.json). The download is 2.56 GB.
 Use at least 8 GB RAM and 8 GB free disk; secondary inputs also require network
-access.
+access. For the forecast stage, install Docker and use a local Linux AMD64
+container (the pinned image and wheels target `linux/amd64`).
 
 ```bash
 python analysis/download_data.py
+docker build --platform linux/amd64 -t ice-data-forecast analysis/forecast-container
 unset ICE_DATA_DIR
-python analysis/reproduce.py --work-dir /tmp/ice-reproduction
+python analysis/reproduce.py --forecast-image ice-data-forecast --work-dir /tmp/ice-reproduction
 ```
 
 The workspace must not already exist. The runner verifies checksums, uses a
@@ -37,8 +39,13 @@ downloads the pinned published ADP source, and regenerates the detention
 interval audit and monthly ADP series. It compares every result CSV in Git
 HEAD, ignoring row order and using absolute numeric tolerance 1e-6. Logs and
 regenerated tables stay in the workspace; tracked results are not overwritten.
-A successful full-data comparison prints a `PASS` message. The expanded
-full-data run has not yet been verified in this environment.
+A successful full-data comparison prints a `PASS` message. The Docker image
+pins Python and hash-verifies the forecast dependencies, fixes the BLAS kernel
+and limits numerical CPU dispatch. Only the ADP forecast runs in the container;
+other stages use the host Python environment. Without `--forecast-image`, the
+forecast uses host libraries and may differ because the ETS optimizer is
+sensitive to numerical-library variations. Repeated container runs matched on
+the machine used for regeneration; other machines are not guaranteed to match.
 
 Alternatively, hydrate and verify the same LFS objects:
 
