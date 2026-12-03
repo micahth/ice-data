@@ -1,4 +1,4 @@
-# ICE enforcement expanded; state-level outcome estimates remain uncertain
+# Arrest records fell in 2024, then rose sharply in 2025
 
 Micah Holmquist | Deportation Data Project CSV exports dated July 24, 2026
 
@@ -10,11 +10,25 @@ The labor-market effects of enforcement are an empirical question, not a one-dir
 
 ## Main findings
 
+| Calendar period | Arrest records | Observed days | Records per day |
+|---|---:|---:|---:|
+| 2023 | 152,221 | 365 | 417.0 |
+| 2024 | 110,108 | 366 | 300.8 |
+| 2025 | 317,032 | 365 | 868.6 |
+| 2026 through March 10 (partial) | 77,558 | 69 | 1,124.0 |
+
+The 2025 daily pace was 188.7% above 2024, after a 27.9% decline in 2024
+from 2023. The partial 2026 pace is not directly comparable to a full year
+without accounting for seasonality; these are records, not unique people.
+
+The following longer-window comparison provides criminality and geography context:
+
 | Measure | 2023–2024 | Jan 2025–Mar 10, 2026 |
 |---|---:|---:|
 | Included arrest records | 262,329 | 394,590 |
 | Window length | 731 days | 434 days |
 | Arrests per day | 358.9 | 909.2 |
+| Convicted-criminal arrest records per day | 154.2 | 301.4 |
 | Convicted-criminal share of arrest records | 43.0% | 33.1% |
 | Pending-charge share of arrest records | 17.4% | 29.0% |
 
@@ -56,11 +70,11 @@ This uses apprehension location rather than detention-facility location, which r
 
 ## State-level associations and uncertainty
 
-The panel covers 50 states in 2023–2025. All controls are now complete for every state-year; crime sample sizes remain smaller because of outcome-source coverage. The primary testing family is the four **2025 arrest-rate coefficients in the lagged-outcome specification**. Other eras and specifications are sensitivity analyses; repeated-year models include year effects. The full-control specification is not a preferred high-dimensional model for a small cross-section.
+**State arrest rates showed no clear link to unemployment, GDP growth or crime in the primary 2025 tests.** The data cannot rule out smaller effects, or meaningful effects on crime, and these associations do not establish cause and effect.
 
-**Timing note:** Annual economic outcomes are calendar-year measures, so the 2025 arrest period starts January 1, not January 20. This aligns the comparison to annual data; it includes pre-inauguration days and does not estimate an inauguration-date effect.
+The analysis covers 50 states in 2023–2025; crime data are available for fewer states. Across the four primary arrest-rate tests, none met the significance threshold after adjustment for multiple tests. A broader check across all 64 arrest exposure coefficients also found none; its smallest adjusted value was .59. The primary tests were chosen after earlier results were inspected, so they should be treated as exploratory. Removing Texas, the state with the highest 2025 arrest rate, did not resolve the uncertainty. See the [coefficient chart](analysis/figures/fig6_arrest_coefficients.png).
 
-2025 estimates below use HC3 heteroskedasticity-robust standard errors and t-based, **pointwise 95% confidence intervals**. Coefficients are outcome change per additional 10 arrests per 100,000 residents:
+The table shows 2025 estimates per additional 10 arrests per 100,000 residents. Ranges are pointwise 95% confidence intervals, not multiplicity-adjusted intervals; they include both positive and negative associations. Full controls are a sensitivity check, not a preferred model for this small sample.
 
 | Outcome | Lagged outcome only: estimate [95% CI], n | Full controls: estimate [95% CI], n |
 |---|---|---|
@@ -69,13 +83,9 @@ The panel covers 50 states in 2023–2025. All controls are now complete for eve
 | Violent crime rate change (%) | −0.444 [−1.051, 0.164], 45 | 0.123 [−0.703, 0.948], 45 |
 | Property crime rate change (%) | −0.151 [−0.573, 0.270], 44 | −0.016 [−0.773, 0.741], 44 |
 
-**Primary testing family:** the 2025 (`New`) arrest-rate coefficient from the lagged-outcome M0 model for each of the four outcomes; Benjamini–Hochberg adjustment applies to exactly these four tests. Across the four primary arrest-rate tests, **none passes q < .10** (q = .573, .998, .573 and .629 in table order). The other 60 arrest-related coefficients are reported with unadjusted p-values as sensitivity analyses, not pooled into the primary correction. This family was defined during revision after inspecting earlier results, not preregistered. Removing Texas, the highest arrest-rate state in 2025, does not resolve uncertainty in the reduced-control models. The [coefficient chart](analysis/figures/fig6_arrest_coefficients.png) shows both specifications and that sensitivity check. These intervals allow positive and negative associations; they are not equivalence tests or multiplicity-adjusted intervals.
+With only 44–50 states in the 2025 tests, approximate minimum detectable associations across the middle half of state arrest rates are 0.31 percentage points of GDP growth, 0.14 points of unemployment change, 4.66% for violent crime and 3.23% for property crime. These are retrospective approximations based on the fitted models, not proof that smaller effects are absent. See the [detection-limit table](analysis/results/arrest_mde.csv) and [technical guide](analysis/MASTER_RESULTS.md) for methods and results.
 
-**Coverage correction:** an earlier global `mode == "TOTAL"` election filter discarded ID, NC, RI, UT, WA, WI, WV and WY, where the pinned source records unsplit returns with missing voting mode. Selecting totals within each state, with unsplit rows as the fallback, restores all 51 election jurisdictions. Both regression scripts now fail if any control is missing for any of the 50 analysis states. The corrected full-control samples rose from 42/42/38/37 to 50/50/45/44. The primary estimates are unchanged; full-control point estimates and intervals above are regenerated, not carried forward.
-
-For scale, the interquartile range of 2025 state arrest rates is about **54 per 100,000**, or 5.4 units of the model's +10-per-100,000 scale. Across that range, the lagged-outcome intervals translate to about **−0.10 to +0.10 percentage points** for unemployment change, **−0.10 to +0.33 points** for GDP growth, and **−5.7% to +0.9%** for violent-crime change. Under this specification, the confidence intervals are comparatively narrow for unemployment change, providing evidence against very large state-level associations. They do not establish that the true association is zero, and the intervals are pointwise rather than multiplicity-adjusted. The violent-crime interval still allows a meaningful reduction.
-
-**Detection limits:** with only 44–50 states and one post-period year, approximate minimum detectable associations at 80% power and nominal two-sided alpha = .05 are **0.31 percentage points of GDP growth, 0.14 points of unemployment change, 4.66% violent-crime change and 3.23% property-crime change** across that arrest-rate IQR. These use `(t(.975, residual df) + z(.80)) × HC3 SE × IQR/10` ([generated table](analysis/results/arrest_mde.csv)). They are retrospective precision-based approximations conditional on the fitted design and variance, not a prospective power calculation or observed power; multiplicity would generally increase detection thresholds. Nonsignificance therefore does not rule out smaller associations, particularly for crime.
+An earlier election-data filter omitted eight states from some controls. The corrected selection restores all 50 states' controls; the full-control economic samples increased from 42 to 50, while the primary estimates did not change.
 
 ### Detention-population forecast
 

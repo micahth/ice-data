@@ -70,9 +70,9 @@ def main():
 
 
     # Build the three location tables (the returned tables aren't used further here).
-    by_state = era_table("state", "state")
-    by_aor = era_table("aor", "aor")
-    by_landmark = era_table("landmark", "landmark")
+    era_table("state", "state")
+    era_table("aor", "aor")
+    era_table("landmark", "landmark")
 
     # Criminality category shares within each era (printed as percentages).
     print("\n=== criminality share by era ===")

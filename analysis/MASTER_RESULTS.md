@@ -40,6 +40,8 @@ The 2025 arrest reduced-control and full-control models both use 50 observations
 
 **Primary testing family:** exactly four outcomes × the 2025 (`New`) lagged-outcome (`M0`) exposure coefficient, separately for arrests and detention. This revised analysis plan was defined after examining earlier results, not preregistered. Only those four rows per analysis receive `q_bh`; the other 60 arrest exposure terms, other eras, bivariate/full-control specifications, differences, interactions, Texas exclusion and FBI checks are sensitivity analyses with unadjusted p-values and blank q-values. `inference_family` distinguishes primary, sensitivity and control rows. No primary arrest q-value is below .10. Repeated specifications are dependent; nominal-significance counts must not be read as independent chance experiments. Pointwise intervals are not BH-adjusted confidence regions. Exploratory correlation Pearson and Spearman families remain adjusted separately within each analysis; regional correlations pooling two years have dependent state observations, so their ordinary correlation p-values are only exploratory.
 
+**All-exposure BH sensitivity (`q_bh_all_exposure`):** because the primary family was defined post-hoc, each regression table also reports Benjamini–Hochberg applied across *every* exposure coefficient (64 arrest terms, 152 detention terms)—the broadest family, which cannot have been narrowed after inspecting results. For arrests none reach q < .10 (smallest .59), so the null primary conclusion is not an artifact of the family definition. For detention the four primary 2025 lagged-outcome tests likewise stay null (q ≈ .80–.96), but the broad family does flag four `Old`-era component and FBI-check terms (`det_corecivic10`/`det_micro10` in the operator and facility-location decompositions, and the `det_rate10` FBI bivariate); these are sensitivity decompositions of the pre-2025 period, not primary 2025 associations, and remain exploratory. This column supplements, and does not replace, `q_bh`.
+
 **Detection limits:** `arrest_mde.csv` reports an approximate 80%-power minimum detectable association using nominal two-sided alpha .05: `(t(.975, residual df) + z(.80)) × HC3 SE`. Multiplying by the all-state 2025 arrest-rate IQR/10 (5.418754) gives 0.31 GDP-growth points, 0.14 unemployment-change points, 4.66% violent-crime change and 3.23% property-crime change. These retrospective, variance-conditional approximations describe design precision, not achieved power or a prospective power analysis. They do not account for BH selection, and multiplicity generally raises detection requirements. Only one post-period year and 44–50 states constrain detection of modest associations.
 
 Same-year arrests can respond to local economic deterioration or crime changes; this specific reverse-causality mechanism is not eliminated by controlling for lagged outcomes.
@@ -67,7 +69,7 @@ Same-year arrests can respond to local economic deterioration or crime changes; 
 ### Exact published inputs
 
 The machine-readable [manifest](published_inputs.json) pins repository
-`micahth/ice-data` revision `279e6e6e809871cd180b6dcde6de3bb388db4a0e`.
+`micahth/ice-data` revision `567f05f1c5bcda7fb43163487a8bd6eb8c8067eb`.
 These SHA-256 values are the Git LFS object IDs of the CSV contents, not hashes
 of the small pointer files:
 
@@ -82,15 +84,16 @@ of the small pointer files:
 undated filename. Stays, detainers and joined arrest/stay files elsewhere in
 `data/` are not consumed by scripts `01`–`05`; stays are used only by optional EDA.
 Exact bytes remain obtainable through this repository's Git LFS, or through
-`https://media.githubusercontent.com/media/micahth/ice-data/279e6e6e809871cd180b6dcde6de3bb388db4a0e/data/<filename>`.
+`https://media.githubusercontent.com/media/micahth/ice-data/567f05f1c5bcda7fb43163487a8bd6eb8c8067eb/data/<filename>`.
 The default downloader uses that immutable URL and verifies size and SHA-256
 before atomically replacing each file. No conversion from July 6 parquet is involved.
 
-Follow the [full reproduction commands](../README.md#reproduce-the-full-analysis).
+Follow the [full reproduction commands](../docs/reproduction.md#reproduce-published-results).
 `reproduce.py` rejects `ICE_DATA_DIR`, verifies all four CSVs, isolates generated
-files and all caches, and compares every regenerated table against the committed
-`HEAD` tables. A full-data run against revision
-`279e6e6e809871cd180b6dcde6de3bb388db4a0e` passed for all 30 tables.
+files and all caches, runs the arrest and detention ADP pipelines, and compares
+regenerated tables against the committed `HEAD` tables. It also downloads the
+pinned published ADP source and verifies its checksum and size. The expanded
+full-data comparison has not yet been verified in this environment.
 Comparisons require the same filenames, columns and rows, ignoring row order,
 with absolute numeric tolerance `1e-6` and no relative tolerance; this is below
 the four/five-decimal rounding used for most tables. Text and missingness must
@@ -101,7 +104,7 @@ without downloading records; the full raw-data check is a separate command.
 
 ## Artifact map and execution order
 
-Use the [README commands](../README.md#reproduce-the-full-analysis): run scripts `01`–`06` in order. `01` supplies inputs to `02` and `03`; `02` supplies the panel for `05`; `04` and `05` supply arrest tables for `06`. Each numbered script has a guarded `main()` entry point. `eda.py` is optional descriptive exploration of all stays sheets and the same arrest cohort, not a report generator.
+Use the [reproduction commands](../docs/reproduction.md#reproduce-published-results): run scripts `01`–`06` in order. `01` supplies inputs to `02` and `03`; `02` supplies the panel for `05`; `04` and `05` supply arrest tables for `06`. Each numbered script has a guarded `main()` entry point. `eda.py` is optional descriptive exploration of all stays sheets and the same arrest cohort, not a report generator.
 
 | Script | Generated tables |
 |---|---|
@@ -110,6 +113,10 @@ Use the [README commands](../README.md#reproduce-the-full-analysis): run scripts
 | `03_facility_changes.py` | `facility_changes` (observed codes/activity, not ownership) |
 | `04_arrest_locations.py` | `arrests_by_state/aor/landmark`, `arrest_summary`, `arrest_criminality`, `monthly_arrests` |
 | `05_arrest_regressions.py` | `arrest_rate_panel`, `arrest_correlations`, `arrest_regressions`, `arrest_mde` |
+| `download_official_adp.py` | Pinned `data/ice_published_adp_monthly.csv`, `published_adp_revisions` |
+| `audit_detention_intervals.py` | `detention_interval_audit` |
+| `07_monthly_adp.py` | `monthly_adp_records`, `adp_series_reconciliation` |
+| `forecast_arrests.py`, `forecast_adp.py` | Arrest and ADP forecast backtests, metrics, projections, and tests |
 | `06_figures.py` | Monthly arrest chart, geography/operator charts, labeled detention scatter, arrest coefficient intervals |
 
 All tables live in `results/` as ordinary Git CSVs. `pytest` checks synthetic cohorts, boundary/censoring cases, covariance selection against statsmodels, confidence-interval arithmetic, download failure behavior, reproduction mismatch detection, lightweight EDA/figure execution and aggregate reconciliation. CI never hydrates raw LFS or contacts data services; use `reproduce.py` for the separate full-data check.

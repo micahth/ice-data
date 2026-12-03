@@ -10,7 +10,8 @@ REPO = Path(__file__).resolve().parents[1]
 def test_local_report_links_exist():
     documents = [REPO / "README.md", REPO / "outputs/README.md", REPO / "CASE_STUDY.md",
                  REPO / "final_report.md", REPO / "dashboard/README.md", REPO / "bi/README.md",
-                 REPO / "sql/README.md", *REPO.glob("analysis/*.md"), *REPO.glob("notebooks/*.md")]
+                 REPO / "sql/README.md", *REPO.glob("analysis/*.md"), *REPO.glob("notebooks/*.md"),
+                 *REPO.glob("docs/*.md")]
     for document in documents:
         for link in re.findall(r"\]\(([^)]+)\)", document.read_text()):
             if "://" not in link and not link.startswith("#"):
@@ -24,6 +25,10 @@ def test_report_headline_and_intervals_match_generated_tables():
     for _, row in summary.iterrows():
         assert f"{int(row.arrests):,}" in report
         assert f"{row.arrests_per_day:.1f}" in report
+    counts = pd.read_csv(REPO / "analysis/results/arrest_criminality.csv").set_index("era")
+    for era in ("old", "new"):
+        rate = counts.loc[era, "1 Convicted Criminal"] / summary.loc[era, "days"]
+        assert f"{rate:.1f}" in report
     monthly = pd.read_csv(REPO / "analysis/results/monthly_arrests.csv")
     assert f"{monthly.loc[~monthly.partial_month, 'arrests'].max():,}" in report
     reg = pd.read_csv(REPO / "analysis/results/arrest_regressions.csv")
@@ -36,9 +41,26 @@ def test_report_headline_and_intervals_match_generated_tables():
     assert "Across the four primary arrest-rate tests" in report
     assert (primary.q_bh >= 0.1).all()
     assert reg.loc[reg.inference_family == "sensitivity", "q_bh"].isna().all()
+    all_exposure = reg.loc[reg.q_bh_all_exposure.notna()]
+    assert (all_exposure.q_bh_all_exposure >= 0.1).all()
+    assert f"all {len(all_exposure)} arrest exposure coefficients" in report
+    assert f"{all_exposure.q_bh_all_exposure.min():.2f}".lstrip("0") in report
     mde = pd.read_csv(REPO / "analysis/results/arrest_mde.csv")
     for value in mde.mde_across_iqr:
         assert f"{value:.2f}" in report
+
+
+def test_annual_headline_matches_monthly_series():
+    monthly = pd.read_csv(REPO / "analysis/results/monthly_arrests.csv")
+    annual = monthly.assign(year=monthly.month.str[:4]).groupby("year")[["arrests", "days_observed"]].sum()
+    report = (REPO / "final_report.md").read_text()
+    for year, row in annual.iterrows():
+        assert f"{int(row.arrests):,}" in report
+        assert f"{row.arrests / row.days_observed:,.1f}" in report
+    for path in ["README.md", "CASE_STUDY.md", "outputs/README.md"]:
+        text = (REPO / path).read_text()
+        for year in ("2023", "2024", "2025"):
+            assert f"{int(annual.loc[year, 'arrests']):,}" in text
 
 
 def test_facility_counts_are_supported_by_activity_table():

@@ -1,11 +1,11 @@
-# ICE Detention & Arrests: A Geographic and Statistical Analysis (2023–2026)
+# ICE arrests and detention, 2023–2026
 
-[![Tests](https://github.com/micahth/ice-data/actions/workflows/tests.yml/badge.svg)](https://github.com/micahth/ice-data/actions/workflows/tests.yml)
+**Arrests nearly tripled from 2024 to 2025, while the composition of arrest records shifted.** Comparing 2023–2024 with January 2025–March 10, 2026, the share classified as convicted-criminal fell from 43.0% to 33.1%, while the share classified as pending criminal charges rose from 17.4% to 29.0%. The daily rate of convicted-criminal records still rose, from 154.2 to 301.4. These are arrest records, not unique people or completed removals.
 
 An analysis of ICE records from the [Deportation Data Project](https://deportationdata.org/),
 combining tested record-level transformations, geographic joins, and statistical inference.
 
-## Executive summary
+![Daily arrest pace by calendar month and year](analysis/figures/monthly_arrests_by_calendar_month.png)
 
 **Transferable work:** explicit data-quality rules, exposure-adjusted metrics, SQL/pandas
 reconciliation, uncertainty reporting, and interactive communication. These techniques
@@ -18,6 +18,15 @@ implement a churn model, retention analysis, or A/B-testing system.
 > validating outputs, and interpreting results.
 
 **Portfolio case study:** [five-minute overview](CASE_STUDY.md) · [Final Report](final_report.md)
+
+**Stack:** Python, pandas, SQL (DuckDB), Streamlit, statsmodels, Matplotlib, pytest, GitHub Actions.
+
+**Explore:** [Case study](CASE_STUDY.md) · [Report](final_report.md) · [Methods and reproduction](docs/reproduction.md) · [SQL views](sql/README.md) · [Interactive dashboard](dashboard/README.md) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)
+
+- Recorded arrests fell from 152,221 in 2023 to 110,108 in 2024, then rose to 317,032 in 2025. The daily pace rose from 300.8 in 2024 to 868.6 in 2025.
+- In the partial 2026 window through March 10, 77,558 records averaged 1,124.0 per day; this is not a full-year total or seasonally adjusted comparison.
+- Facility average daily population per local resident rose in every region; this measures where people are held, not where they live.
+- State arrest rates showed no clear link to unemployment, GDP growth or crime in the primary 2025 tests; the data cannot rule out smaller effects, or meaningful effects on crime.
 
 ### Problem statement
 

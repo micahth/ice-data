@@ -210,6 +210,6 @@ if col_facility:
     print(f"6. Most common longest-stay facility: {df[col_facility].value_counts().idxmax()}.")
 if col_gender:
     top = df[col_gender].value_counts(normalize=True)
-    print(f"7. Gender: " + ", ".join(f"{g}: {p*100:.1f}%" for g, p in top.items()))
+    print("7. Gender: " + ", ".join(f"{g}: {p*100:.1f}%" for g, p in top.items()))
 
 print(f"\n=== Done. Figures saved to {FIGURES} ===")
