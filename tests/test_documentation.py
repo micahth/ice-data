@@ -67,9 +67,13 @@ def test_headline_consistently_leads_with_annual_arrest_comparison():
     assert 2.5 <= ratio < 3
     headline = (f"**Recorded arrests nearly tripled, from {annual['2024']:,} in 2024 "
                 f"to {annual['2025']:,} in 2025.**")
-    for path in ["README.md", "CASE_STUDY.md", "final_report.md"]:
+    for path in ["README.md", "CASE_STUDY.md"]:
         text = (REPO / path).read_text()
         assert headline in text[:600], path
+    report = (REPO / "final_report.md").read_text()
+    byline = next(line for line in report.splitlines() if line.startswith("Micah Holmquist |"))
+    lead = next(line for line in report.split(byline, 1)[1].splitlines() if line.strip())
+    assert lead.startswith(headline), "final_report.md"
 
 
 def test_facility_counts_are_supported_by_activity_table():
