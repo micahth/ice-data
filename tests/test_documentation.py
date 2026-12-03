@@ -70,6 +70,10 @@ def test_headline_consistently_leads_with_annual_arrest_comparison():
     for path in ["README.md", "CASE_STUDY.md", "final_report.md"]:
         text = (REPO / path).read_text()
         assert headline in text[:600], path
+    report = (REPO / "final_report.md").read_text()
+    byline = report.index("Micah Holmquist |")
+    lead = report[byline:].split("\n\n", maxsplit=1)[1]
+    assert lead.startswith(headline)
 
 
 def test_facility_counts_are_supported_by_activity_table():
