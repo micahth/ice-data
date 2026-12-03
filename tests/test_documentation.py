@@ -60,6 +60,18 @@ def test_annual_headline_matches_monthly_series():
             assert f"{int(annual.loc[year, 'arrests']):,}" in text
 
 
+def test_headline_consistently_leads_with_annual_arrest_comparison():
+    monthly = pd.read_csv(REPO / "analysis/results/monthly_arrests.csv")
+    annual = monthly.groupby(monthly.month.str[:4]).arrests.sum()
+    ratio = annual["2025"] / annual["2024"]
+    assert 2.5 <= ratio < 3
+    headline = (f"**Recorded arrests nearly tripled, from {annual['2024']:,} in 2024 "
+                f"to {annual['2025']:,} in 2025.**")
+    for path in ["README.md", "CASE_STUDY.md", "final_report.md"]:
+        text = (REPO / path).read_text()
+        assert headline in text[:600], path
+
+
 def test_facility_counts_are_supported_by_activity_table():
     changes = pd.read_csv(REPO / "analysis/results/facility_changes.csv")
     document = (REPO / "analysis/FACILITY_CHANGES.md").read_text()

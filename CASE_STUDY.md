@@ -1,8 +1,9 @@
 # ICE Enforcement Data: From Administrative Records to Reproducible Analysis
 
-**Recorded arrests fell from 152,221 in 2023 to 110,108 in 2024, then rose to
-317,032 in 2025.** In the partial 2026 window through March 10, 77,558 records
-averaged 1,124.0 per day; the partial-year pace is not seasonally adjusted.
+**Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.**
+The 2023 total was 152,221. In the partial 2026 window through March 10,
+77,558 records averaged 1,124.0 per day; the partial-year pace is not seasonally
+adjusted.
 
 I built an end-to-end analysis of arrest and detention records released by the [Deportation Data Project](https://deportationdata.org/) (DDP), for this project. The analysis includes 656,919 deduplicated arrest records (262,329 in 2023–2024 and 394,590 from January 2025 to March 10, 2026), plus detention stint records, joined with nine external input groups (the non-DDP-record rows of the [source inventory](analysis/MASTER_RESULTS.md#sources-and-frozen-retrieval): DDP facility data, Census population, OMB CBSA delineations, BEA GDP, BLS unemployment, two crime sources, Census/election controls, and Census youth population). These are records, not unique people. The goal was to turn them into defensible measures and to report clearly what those measures can and cannot show.
 
@@ -43,7 +44,7 @@ The asymmetric treatment is a documented assumption: if old open records represe
 
 ## 5. What I found
 
-- Recorded arrests per day rose from about 359 to 909 (+153%) between windows.
+- Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.
 - The convicted-criminal share of arrest records fell from 43.0% to 33.1%.
 - Apprehensions shifted geographically (for example, Texas's share fell from 27.3% to 25.7% while Florida's rose from 7.4% to 10.1%); see the [Final Report](final_report.md).
 - State arrest rates showed no clear link to unemployment, GDP growth or crime in the primary 2025 tests; the data cannot rule out smaller effects, or meaningful effects on crime.
@@ -54,7 +55,7 @@ The asymmetric treatment is a documented assumption: if old open records represe
 |---|---|
 | ![Monthly arrests](analysis/figures/monthly_arrests.png) | ![Arrest geography](analysis/figures/fig7_arrest_geography.png) |
 
-The 153% daily-rate comparison normalizes window length but not seasonality. This calendar-month view shows the historical pattern alongside 2025–2026; March 2026 is partial and uses its 10 observed days.
+For context, the daily arrest rate rose from about 359 to 909 (+153%) between 2023–2024 and January 2025–March 10, 2026. This longer-window comparison normalizes window length but not seasonality. The calendar-month view shows the historical pattern alongside 2025–2026; March 2026 is partial and uses its 10 observed days.
 
 ![Monthly arrest pace by calendar month and year](analysis/figures/monthly_arrests_by_calendar_month.png)
 
