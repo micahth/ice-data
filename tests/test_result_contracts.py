@@ -31,9 +31,13 @@ def test_primary_family_is_four_2025_lagged_outcome_coefficients(name):
     np.testing.assert_allclose(primary.q_bh, multipletests(primary.p, method="fdr_bh")[1], atol=0.00002)
     assert regressions.loc[regressions.inference_family != "primary", "q_bh"].isna().all()
     exposure = regressions.inference_family.isin(["primary", "sensitivity"])
-    np.testing.assert_allclose(
-        regressions.loc[exposure, "q_bh_all_exposure"],
-        multipletests(regressions.loc[exposure, "p"], method="fdr_bh")[1], atol=0.00002)
+    # The published p-values are rounded to five decimals after adjustment.
+    p = regressions.loc[exposure, "p"]
+    q = regressions.loc[exposure, "q_bh_all_exposure"]
+    lower = multipletests((p - 0.000005).clip(0, 1), method="fdr_bh")[1]
+    upper = multipletests((p + 0.000005).clip(0, 1), method="fdr_bh")[1]
+    assert (q >= lower - 0.0000051).all()
+    assert (q <= upper + 0.0000051).all()
     assert regressions.loc[~exposure, "q_bh_all_exposure"].isna().all()
 
 
