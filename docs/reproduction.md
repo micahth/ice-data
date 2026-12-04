@@ -110,14 +110,20 @@ diagnostics, and command. This is separate from the published results.
 
 ## Design rationale
 
-The single-year state regressions use HC3 because heteroskedasticity and
-high-leverage states can distort ordinary OLS standard errors in a small sample.
-Repeated-state specifications cluster by state to allow within-state correlation;
-neither method removes confounding. The primary ADP rule censors unknown ends
-only for stints booked in from 2025 onward, because older open records may be
-incomplete; `censor_all` and `exclude_all` are reported as sensitivity bounds,
-not proof that either assumption is correct. The survival cohort and censoring
-rule differ; see [survival analysis](#exploratory-detention-stay-survival-analysis).
+- **Uncertainty:** Single-year state regressions use HC3 because
+  heteroskedasticity and high-leverage states can distort ordinary OLS standard
+  errors in a small sample. Repeated-state models cluster by state to allow
+  within-state correlation. Neither method removes confounding.
+- **Open detention records:** The primary ADP rule censors unknown ends only
+  for stints booked in from 2025 onward, because older open records may be
+  incomplete. Censoring or excluding all open records tests sensitivity to
+  that choice; neither alternative is necessarily correct or a confidence
+  bound. The [survival analysis](#exploratory-detention-stay-survival-analysis)
+  uses a different cohort and censoring rule.
+- **Forecast baseline:** Expanding-window backtests compare models with the
+  last observed month so that extra complexity must improve on a simple,
+  available prediction. The fitted models did not beat that baseline over the
+  full published ADP sample; see [forecast results](#portfolio-examples).
 
 ## AI use
 
