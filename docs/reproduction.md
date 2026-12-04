@@ -150,7 +150,21 @@ three hypothetical records contribute (10 + 284) / 435 = 0.68 ADP.
 
 `01_geo_detention_analysis.py` also generates [detention_censoring_sensitivity.csv](../analysis/results/detention_censoring_sensitivity.csv): national ADP for both comparison eras and each annual/partial-year window under `primary` (the existing rule), `censor_all` (all unknown ends censored through March 11), and `exclude_all` (all unknown ends excluded). An open record means both facility and stay book-out are missing; known stay book-outs remain valid fallback ends in every specification. Deduplication, cutoff, window lengths, missing-start exclusions and negative-interval checks are unchanged. Older open stints can contribute to later windows under `censor_all`, not only their booking year. The CSV includes ADP and absolute/percentage differences from the primary estimate in the same window; a zero primary ADP yields an undefined (blank) percentage difference.
 
-The [report sensitivity table](../final_report.md#detention-censoring-sensitivity) compares these national estimates. These alternatives probe dependence on the unknown-end assumption; neither is necessarily more correct, and they are not confidence bounds. Geographic/operator estimates and regression models retain the primary specification; this check does not establish their robustness under alternative censoring.
+### Detention-censoring sensitivity
+
+National ADP (people, not thousands):
+
+| Period | Primary: existing treatment | Censor all open records | Exclude all open records |
+|---|---:|---:|---:|
+| Old (2023-2024) | 33,571.8 | 33,705.9 | 33,571.8 |
+| New (2025-Mar 2026) | 55,073.3 | 56,122.3 | 44,978.6 |
+| 2023 | 30,215.4 | 30,239.1 | 30,215.4 |
+| 2024 | 36,919.0 | 37,163.2 | 36,919.0 |
+| 2025 | 52,997.1 | 54,046.1 | 47,719.3 |
+| 2026 YTD (to Mar 11) | 65,899.2 | 66,948.2 | 30,688.2 |
+| New vs. old change | +64.0% | +66.5% | +34.0% |
+
+The alternatives probe dependence on the unknown-end assumption; neither is necessarily more correct, and they are not confidence bounds. Censoring all open records raises newer-period ADP by 1.9% relative to primary; excluding all lowers it by 18.3%. The 2026 YTD estimate is especially sensitive: excluding open records lowers it by 53.4% and reverses the apparent increase from 2025. This exclusion omits ongoing detention near the cutoff, while censoring all may overstate detention if older unknown ends reflect missing documentation rather than continuous custody. Geographic/operator estimates and regression models retain the primary specification; this check does not establish their robustness under alternative censoring.
 
 The generated [`duration_observation_counts.csv`](../analysis/results/duration_observation_counts.csv) reports the duration denominators by era. Of the 1,089,047 earlier-period and 1,355,745 later-period book-ins, 0 and 1, respectively, have a valid stay-level end but no stint-level end; those records can contribute to ADP but not completed-stint duration summaries. Another 1,042 and 60,582, respectively, have no valid stint-level duration for other missing/invalid-end reasons. Mean and median completed facility-stint durations are conditional on a known valid stint-level end. Transfers split a person's stay into multiple stints; right-censoring and the partial final period make comparisons selective. No release-rate comparison or change in release probability is reported.
 

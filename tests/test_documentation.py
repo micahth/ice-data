@@ -42,9 +42,10 @@ def test_report_headline_and_intervals_match_generated_tables():
     assert (all_exposure.q_bh_all_exposure >= 0.1).all()
     assert f"all {len(all_exposure)} arrest exposure coefficients" in report
     assert f"{all_exposure.q_bh_all_exposure.min():.2f}".lstrip("0") in report
+    methods = (REPO / "docs/reproduction.md").read_text()
     mde = pd.read_csv(REPO / "analysis/results/arrest_mde.csv")
     for value in mde.mde_across_iqr:
-        assert f"{value:.2f}" in report
+        assert f"{value:.2f}" in methods
 
 
 def test_annual_headline_matches_monthly_series():
@@ -80,25 +81,28 @@ def test_facility_counts_are_supported_by_activity_table():
     assert f"**{changes.change_type.str.contains('STOPPED BOOKING').sum()} codes with no final-90-day bookings" in document
 
 
-def test_detention_sensitivity_report_matches_generated_table():
+def test_detention_sensitivity_documentation_matches_generated_table():
     report = (REPO / "final_report.md").read_text()
+    methods = (REPO / "docs/reproduction.md").read_text()
     table = pd.read_csv(REPO / "analysis/results/detention_censoring_sensitivity.csv")
     populations = table.pivot(index="period", columns="specification", values="adp")
     policies = ["primary", "censor_all", "exclude_all"]
     for period, row in populations.iterrows():
         expected = f"| {period} | " + " | ".join(f"{row[p]:,.1f}" for p in policies) + " |"
-        assert expected in report
+        assert expected in methods
     growth = 100 * (populations.loc["New (2025-Mar 2026)"] / populations.loc["Old (2023-2024)"] - 1)
     expected = "| New vs. old change | " + " | ".join(f"{growth[p]:+.1f}%" for p in policies) + " |"
-    assert expected in report
+    assert expected in methods
+    for policy in policies:
+        assert f"{growth[policy]:.1f}%" in report
 
 
-def test_duration_exclusions_are_reported_from_generated_table():
-    report = (REPO / "final_report.md").read_text()
+def test_duration_exclusions_are_documented_from_generated_table():
+    methods = (REPO / "docs/reproduction.md").read_text()
     duration = pd.read_csv(REPO / "analysis/results/duration_observation_counts.csv").set_index("period")
     old = int(duration.loc["Old (2023-2024)", "excluded_stay_end_only"])
     new = int(duration.loc["New (2025-Mar 2026)", "excluded_stay_end_only"])
-    assert f"{old} and {new} book-ins, respectively" in report
+    assert f"{old} and {new}, respectively, have a valid stay-level end" in methods
 
 
 def test_adp_forecast_documentation_matches_generated_tables():
