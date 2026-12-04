@@ -5,13 +5,9 @@ Micah Holmquist | Deportation Data Project CSV exports dated July 24, 2026
 **Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.**
 These are arrest records, not unique people or completed removals.
 
-## Question and motivation
-
-How did ICE arrest and detention activity change, and did states with higher arrest rates also experience different economic or crime trends?
-
-The labor-market effects of enforcement are an empirical question, not a one-direction prediction. East et al. find that Secure Communities reduced employment among likely undocumented immigrants and U.S.-born workers, illustrating how labor-market responses can differ from a simple competition story ([Journal of Labor Economics, 2023](https://doi.org/10.1086/721152)). This project asks a narrower descriptive question: whether **state arrest intensity is associated with annual state outcome changes**. Arrests do not identify workers removed from employment.
-
 ## Main findings
+
+Arrest activity rose sharply in 2025, and detention populations grew across all regions. The analysis did not find a clear state-level association between arrest rates and economic or crime outcomes. These descriptive comparisons do not establish cause and effect.
 
 | Calendar period | Arrest records | Observed days | Records per day |
 |---|---:|---:|---:|
@@ -20,9 +16,7 @@ The labor-market effects of enforcement are an empirical question, not a one-dir
 | 2025 | 317,032 | 365 | 868.6 |
 | 2026 through March 10 (partial) | 77,558 | 69 | 1,124.0 |
 
-The 2025 daily pace was 188.7% above 2024, after a 27.9% decline in 2024
-from 2023. The partial 2026 pace is not directly comparable to a full year
-without accounting for seasonality; these are records, not unique people.
+The 2025 daily pace was 188.7% above 2024, after a 27.9% decline in 2024 from 2023. The partial 2026 pace is not seasonally adjusted.
 
 The following longer-window comparison provides criminality and geography context:
 
@@ -35,33 +29,17 @@ The following longer-window comparison provides criminality and geography contex
 | Convicted-criminal share of arrest records | 43.0% | 33.1% |
 | Pending-charge share of arrest records | 17.4% | 29.0% |
 
-Daily arrest pace increased **153%**; monthly arrests peaked at **39,829 in December 2025**. Texas accounted for 25.7% of newer-period arrests. Differences describe recorded apprehension locations, not arrestees' residences. Criminality categories describe arrest records, not unique detainees or proven effects on crime.
+Daily arrest pace increased **153%**; monthly arrests peaked at **39,829 in December 2025**. The convicted-criminal share fell even as the daily count rose.
 
-The daily-rate comparison normalizes the unequal observation windows but does not control for seasonal patterns. The monthly series below places 2025–2026 alongside the historical calendar-month pattern; 2026 March is partial and shown as a rate using its 10 observed days.
+The chart compares calendar months; March 2026 uses its 10 observed days.
 
 ![Monthly arrest pace by calendar month and year](analysis/figures/monthly_arrests_by_calendar_month.png)
 
-National detention average daily population (ADP) increased from **33.6k to 55.1k**, using a detention window ending March **11**, 2026 (435 newer-period days). Facility ADP per resident rose in every region; rural facilities held about 78.4 detainees per 100,000 local residents versus 10.9 in metropolitan counties. These measure where facilities hold people, **not local residents' likelihood of detention**. Operator classifications are inferred, not verified ownership records.
+National detention average daily population (ADP) increased from **33.6k to 55.1k**, comparing 2023–2024 with January 2025–March 11, 2026. Facility ADP per resident rose in every region; rural facilities held about 78.4 detainees per 100,000 local residents versus 10.9 in metropolitan counties. This measures where people are held, not local residents' likelihood of detention.
 
 ### Detention-censoring sensitivity
 
-The primary specification excludes 1,049 older open facility stints and censors 60,582 qualifying newer open stints through March 11, 2026 (exclusive interval end March 12). Here, "open" means neither a facility nor a stay book-out is known. The alternatives change only that treatment, keeping the same deduplicated records, date fallback, interval validation, cutoff and window denominators.
-
-National ADP (people, not thousands):
-
-| Period | Primary: existing treatment | Censor all open records | Exclude all open records |
-|---|---:|---:|---:|
-| Old (2023-2024) | 33,571.8 | 33,705.9 | 33,571.8 |
-| New (2025-Mar 2026) | 55,073.3 | 56,122.3 | 44,978.6 |
-| 2023 | 30,215.4 | 30,239.1 | 30,215.4 |
-| 2024 | 36,919.0 | 37,163.2 | 36,919.0 |
-| 2025 | 52,997.1 | 54,046.1 | 47,719.3 |
-| 2026 YTD (to Mar 11) | 65,899.2 | 66,948.2 | 30,688.2 |
-| New vs. old change | +64.0% | +66.5% | +34.0% |
-
-The newer-period increase remains positive under all three specifications, but its magnitude depends on the treatment of unknown ends. Censoring all open records raises newer-period ADP by 1.9% relative to primary; excluding all lowers it by 18.3%. The 2026 YTD estimate is especially sensitive: excluding open records lowers it by 53.4% and reverses the apparent increase from 2025. This exclusion omits ongoing detention near the cutoff, while censoring all may overstate detention if older unknown ends reflect missing documentation rather than continuous custody. Neither alternative is necessarily more correct; these are assumption checks, not confidence bounds. They assess national ADP, not robustness of geographic/operator comparisons or regression coefficients.
-
-Source: [generated sensitivity table](analysis/results/detention_censoring_sensitivity.csv), including absolute and percentage differences from primary for every window. The [methods guide](docs/reproduction.md) documents reproduction.
+The increase in national ADP remains positive under three treatments of records with unknown ends, but ranges from **34.0% to 66.5%**; the primary estimate is **64.0%**. The partial 2026 estimate is especially sensitive. These are assumption checks, not confidence bounds, and do not test geographic or model estimates. See the [full sensitivity table and rules](docs/reproduction.md#detention-censoring-sensitivity).
 
 ## Where apprehensions occurred
 
@@ -75,7 +53,7 @@ This uses apprehension location rather than detention-facility location, which r
 
 **State arrest rates showed no clear link to unemployment, GDP growth or crime in the primary 2025 tests.** The data cannot rule out smaller effects, or meaningful effects on crime, and these associations do not establish cause and effect.
 
-The analysis covers 50 states in 2023–2025; crime data are available for fewer states. Across the four primary arrest-rate tests, none met the significance threshold after adjustment for multiple tests. A broader check across all 64 arrest exposure coefficients also found none; its smallest adjusted value was .59. The primary tests were chosen after earlier results were inspected, so they should be treated as exploratory. Removing Texas, the state with the highest 2025 arrest rate, did not resolve the uncertainty. See the [coefficient chart](analysis/figures/fig6_arrest_coefficients.png).
+Across the four primary arrest-rate tests, none met the significance threshold after adjustment for multiple tests. A broader check across all 64 arrest exposure coefficients also found none; its smallest adjusted value was .59. The primary tests were selected after earlier results were inspected and are exploratory. See the [coefficient chart](analysis/figures/fig6_arrest_coefficients.png) and [research design](docs/reproduction.md#research-design-and-uncertainty).
 
 The table shows 2025 estimates per additional 10 arrests per 100,000 residents. Ranges are pointwise 95% confidence intervals, not multiplicity-adjusted intervals; they include both positive and negative associations. Full controls are a sensitivity check, not a preferred model for this small sample.
 
@@ -86,9 +64,7 @@ The table shows 2025 estimates per additional 10 arrests per 100,000 residents. 
 | Violent crime rate change (%) | −0.444 [−1.051, 0.164], 45 | 0.123 [−0.703, 0.948], 45 |
 | Property crime rate change (%) | −0.151 [−0.573, 0.270], 44 | −0.016 [−0.773, 0.741], 44 |
 
-With only 44–50 states in the 2025 tests, approximate minimum detectable associations across the middle half of state arrest rates are 0.31 percentage points of GDP growth, 0.14 points of unemployment change, 4.66% for violent crime and 3.23% for property crime. These are retrospective approximations based on the fitted models, not proof that smaller effects are absent. See the [detection-limit table](analysis/results/arrest_mde.csv) and [methods guide](docs/reproduction.md) for methods and results.
-
-An earlier election-data filter omitted eight states from some controls. The corrected selection restores all 50 states' controls; the full-control economic samples increased from 42 to 50, while the primary estimates did not change.
+With only 44–50 states, the models have limited precision. Approximate detection limits and the corrected control-data coverage are detailed in the [methods guide](docs/reproduction.md#research-design-and-uncertainty).
 
 ### Detention-population forecast
 
@@ -96,12 +72,8 @@ A one-month-ahead forecast of the average daily detained population (ADP) did no
 
 ## Methods and limitations
 
-Arrest counts are deduplicated records, not unique people or completed removals; apprehension location need not be residence or workplace. The January 1, 2025 split is a calendar-year comparison, not an intervention-date design. March 2026 is partial, and regression models omit partial-year 2026.
+Arrests are records, not people or removals; apprehension locations are not necessarily residences or workplaces. The 2025 split is a calendar-year comparison, not an intervention-date design. Detention estimates depend on assumptions about missing book-outs, and the analysis does not report release rates.
 
-Detention ADP is overlapping bed-days divided by actual window days; when a facility-stint book-out is missing, ADP intervals may use the stay-level book-out. The sensitivity table above compares the primary rule—which censors qualifying open stints at March 12, 2026 and excludes 1,049 older open records—with censoring or excluding all open records. Completed facility-stint durations use only the stint-level book-out, since a stay can continue beyond a transfer. In the earlier and later windows, 0 and 1 book-ins, respectively, had only a valid stay-level end and therefore were excluded from completed-duration summaries (see [`duration_observation_counts.csv`](analysis/results/duration_observation_counts.csv) for the full denominator breakdown). No release-rate comparison is reported because censoring makes it unreliable.
-
-The primary models are parsimonious; full-control models are a sensitivity check. Single-year models use HC3 intervals, and repeated-state models use state-clustered inference. Intervals are pointwise, not multiplicity-adjusted. Small samples, confounding, model dependence, incomplete crime coverage, and unobserved employment limit interpretation; the [methods guide](docs/reproduction.md) documents specifications and data handling.
-
-Same-year arrests may respond to local economic deterioration or crime changes, rather than precede them; this reverse-causality mechanism is not removed by lagged outcome controls.
+The state models are descriptive: small samples, incomplete crime coverage, confounding and possible reverse causality limit interpretation. Detailed definitions, uncertainty and reproduction instructions are in the [methods guide](docs/reproduction.md).
 
 **Conclusion:** the enforcement increase is well supported descriptively. This dataset does not establish a reliable state-level economic or crime association, and cannot confirm or refute the causal economic effects of deportation.
