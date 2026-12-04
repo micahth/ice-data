@@ -1,4 +1,4 @@
-"""Figures for MASTER_RESULTS.md. Reads results/*.csv, writes figures/*.png."""
+"""Report figures. Reads results/*.csv, writes figures/*.png."""
 import os
 
 import matplotlib

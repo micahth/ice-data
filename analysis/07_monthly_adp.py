@@ -13,7 +13,7 @@ from geo_common import CUTOFF, RESULTS
 from ice_lib import build_intervals, monthly_adp, transfer_safe_intervals
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FIRST_TRUSTED_MONTH = "2023-01"  # from analysis/ADP_DATA_AUDIT.md burn-in curve
+FIRST_TRUSTED_MONTH = "2023-01"  # conservative burn-in choice; see docs/reproduction.md
 
 
 def monthly_series(st, cutoff, first, last):

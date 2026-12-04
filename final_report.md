@@ -61,7 +61,7 @@ National ADP (people, not thousands):
 
 The newer-period increase remains positive under all three specifications, but its magnitude depends on the treatment of unknown ends. Censoring all open records raises newer-period ADP by 1.9% relative to primary; excluding all lowers it by 18.3%. The 2026 YTD estimate is especially sensitive: excluding open records lowers it by 53.4% and reverses the apparent increase from 2025. This exclusion omits ongoing detention near the cutoff, while censoring all may overstate detention if older unknown ends reflect missing documentation rather than continuous custody. Neither alternative is necessarily more correct; these are assumption checks, not confidence bounds. They assess national ADP, not robustness of geographic/operator comparisons or regression coefficients.
 
-Source: [generated sensitivity table](analysis/results/detention_censoring_sensitivity.csv), including absolute and percentage differences from primary for every window. The [technical guide](analysis/MASTER_RESULTS.md) documents reproduction.
+Source: [generated sensitivity table](analysis/results/detention_censoring_sensitivity.csv), including absolute and percentage differences from primary for every window. The [methods guide](docs/reproduction.md) documents reproduction.
 
 ## Where apprehensions occurred
 
@@ -86,13 +86,13 @@ The table shows 2025 estimates per additional 10 arrests per 100,000 residents. 
 | Violent crime rate change (%) | −0.444 [−1.051, 0.164], 45 | 0.123 [−0.703, 0.948], 45 |
 | Property crime rate change (%) | −0.151 [−0.573, 0.270], 44 | −0.016 [−0.773, 0.741], 44 |
 
-With only 44–50 states in the 2025 tests, approximate minimum detectable associations across the middle half of state arrest rates are 0.31 percentage points of GDP growth, 0.14 points of unemployment change, 4.66% for violent crime and 3.23% for property crime. These are retrospective approximations based on the fitted models, not proof that smaller effects are absent. See the [detection-limit table](analysis/results/arrest_mde.csv) and [technical guide](analysis/MASTER_RESULTS.md) for methods and results.
+With only 44–50 states in the 2025 tests, approximate minimum detectable associations across the middle half of state arrest rates are 0.31 percentage points of GDP growth, 0.14 points of unemployment change, 4.66% for violent crime and 3.23% for property crime. These are retrospective approximations based on the fitted models, not proof that smaller effects are absent. See the [detection-limit table](analysis/results/arrest_mde.csv) and [methods guide](docs/reproduction.md) for methods and results.
 
 An earlier election-data filter omitted eight states from some controls. The corrected selection restores all 50 states' controls; the full-control economic samples increased from 42 to 50, while the primary estimates did not change.
 
 ### Detention-population forecast
 
-A one-month-ahead forecast of the average daily detained population (ADP) did not beat the last-month baseline over the full published sample (mean absolute error 1,950.5 for last-month vs 2,023.8 for the best fitted model, damped-trend ETS). ETS did better only in 2025 onward, over 18 forecasts. Record-level ADP is 3.29% below ICE's published ADP on average, so the two series are reported separately. Details are in the [technical guide](analysis/MASTER_RESULTS.md#portfolio-examples).
+A one-month-ahead forecast of the average daily detained population (ADP) did not beat the last-month baseline over the full published sample (mean absolute error 1,950.5 for last-month vs 2,023.8 for the best fitted model, damped-trend ETS). ETS did better only in 2025 onward, over 18 forecasts. Record-level ADP is 3.29% below ICE's published ADP on average, so the two series are reported separately. Details are in the [methods guide](docs/reproduction.md#portfolio-examples).
 
 ## Methods and limitations
 
@@ -100,7 +100,7 @@ Arrest counts are deduplicated records, not unique people or completed removals;
 
 Detention ADP is overlapping bed-days divided by actual window days; when a facility-stint book-out is missing, ADP intervals may use the stay-level book-out. The sensitivity table above compares the primary rule—which censors qualifying open stints at March 12, 2026 and excludes 1,049 older open records—with censoring or excluding all open records. Completed facility-stint durations use only the stint-level book-out, since a stay can continue beyond a transfer. In the earlier and later windows, 0 and 1 book-ins, respectively, had only a valid stay-level end and therefore were excluded from completed-duration summaries (see [`duration_observation_counts.csv`](analysis/results/duration_observation_counts.csv) for the full denominator breakdown). No release-rate comparison is reported because censoring makes it unreliable.
 
-The primary models are parsimonious; full-control models are a sensitivity check. Single-year models use HC3 intervals, and repeated-state models use state-clustered inference. Intervals are pointwise, not multiplicity-adjusted. Small samples, confounding, model dependence, incomplete crime coverage, and unobserved employment limit interpretation; the [technical guide](analysis/MASTER_RESULTS.md) documents specifications and data handling.
+The primary models are parsimonious; full-control models are a sensitivity check. Single-year models use HC3 intervals, and repeated-state models use state-clustered inference. Intervals are pointwise, not multiplicity-adjusted. Small samples, confounding, model dependence, incomplete crime coverage, and unobserved employment limit interpretation; the [methods guide](docs/reproduction.md) documents specifications and data handling.
 
 Same-year arrests may respond to local economic deterioration or crime changes, rather than precede them; this reverse-causality mechanism is not removed by lagged outcome controls.
 

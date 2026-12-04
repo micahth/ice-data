@@ -8,7 +8,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def test_local_report_links_exist():
-    documents = [REPO / "README.md", REPO / "outputs/README.md", REPO / "CASE_STUDY.md", REPO / "final_report.md", *REPO.glob("analysis/*.md"), *REPO.glob("docs/*.md")]
+    documents = [REPO / "README.md", REPO / "final_report.md", *REPO.glob("analysis/*.md"), *REPO.glob("docs/*.md")]
     for document in documents:
         for link in re.findall(r"\]\(([^)]+)\)", document.read_text()):
             if "://" not in link and not link.startswith("#"):
@@ -54,7 +54,7 @@ def test_annual_headline_matches_monthly_series():
     for year, row in annual.iterrows():
         assert f"{int(row.arrests):,}" in report
         assert f"{row.arrests / row.days_observed:,.1f}" in report
-    for path in ["README.md", "CASE_STUDY.md", "outputs/README.md"]:
+    for path in ["README.md", "final_report.md"]:
         text = (REPO / path).read_text()
         for year in ("2023", "2024", "2025"):
             assert f"{int(annual.loc[year, 'arrests']):,}" in text
@@ -67,15 +67,15 @@ def test_headline_consistently_leads_with_annual_arrest_comparison():
     assert 2.5 <= ratio < 3
     headline = (f"**Recorded arrests nearly tripled, from {annual['2024']:,} in 2024 "
                 f"to {annual['2025']:,} in 2025.**")
-    for path in ["README.md", "CASE_STUDY.md", "final_report.md"]:
+    for path in ["README.md", "final_report.md"]:
         text = (REPO / path).read_text()
         assert headline in text[:600], path
 
 
 def test_facility_counts_are_supported_by_activity_table():
     changes = pd.read_csv(REPO / "analysis/results/facility_changes.csv")
-    document = (REPO / "analysis/FACILITY_CHANGES.md").read_text()
     first_observed = changes.loc[(changes.pre_stints == 0) & (changes.post_stints >= 25)]
+    document = (REPO / "docs/reproduction.md").read_text()
     assert f"**{len(first_observed)} codes first observed" in document
     assert f"**{changes.change_type.str.contains('STOPPED BOOKING').sum()} codes with no final-90-day bookings" in document
 
@@ -102,7 +102,7 @@ def test_duration_exclusions_are_reported_from_generated_table():
 
 
 def test_adp_forecast_documentation_matches_generated_tables():
-    master = (REPO / "analysis/MASTER_RESULTS.md").read_text()
+    master = (REPO / "docs/reproduction.md").read_text()
     report = (REPO / "final_report.md").read_text()
     metrics = pd.read_csv(REPO / "analysis/results/adp_forecast_metrics.csv")
     published = metrics[(metrics.source == "published") & (metrics.period == "full")].set_index("model")
@@ -136,7 +136,7 @@ def test_adp_forecast_documentation_matches_generated_tables():
 
 
 def test_adp_dm_and_interval_claims_match_generated_tables():
-    master = (REPO / "analysis/MASTER_RESULTS.md").read_text()
+    master = (REPO / "docs/reproduction.md").read_text()
     dm = pd.read_csv(REPO / "analysis/results/adp_forecast_dm_tests.csv")
     ab = dm[(dm.source == "published") & (dm.model == "ets_damped") & (dm["loss"] == "abs")].set_index("period")
     assert f"mean absolute-error gain {ab.loc['2025_on', 'mean_loss_diff']:,.1f}, p = {ab.loc['2025_on', 'p_value']:.3f}" in master
