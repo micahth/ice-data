@@ -11,4 +11,4 @@
 
 **Stack:** Python, pandas, statsmodels, Matplotlib, pytest, GitHub Actions.
 
-**Explore:** [Report](final_report.md) · [Methods and reproduction](docs/reproduction.md) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)
+**Explore:** [Report](final_report.md) · [Methods and reproduction](docs/reproduction.md) · [Design decisions](docs/reproduction.md#design-rationale) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)
