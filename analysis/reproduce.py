@@ -86,21 +86,28 @@ def snapshot_results(expected: Path) -> str:
     return revision
 
 
-def run_scripts(workspace: Path, analysis: Path) -> None:
+def run_scripts(workspace: Path, analysis: Path, forecast_image: str | None = None) -> None:
     env = os.environ | {"GEO_CACHE": str(analysis / ".cache"), "MPLBACKEND": "Agg"}
     for script in SCRIPTS:
         print(f"Running {script}; log: {workspace / (script + '.log')}", flush=True)
+        command = [sys.executable, str(analysis / script)]
+        if script == "forecast_adp.py" and forecast_image:
+            command = [
+                "docker", "run", "--rm", "--pull", "never", "--network", "none", "--platform", "linux/amd64",
+                "--user", f"{os.getuid()}:{os.getgid()}",
+                "--mount", f"type=bind,src={analysis},dst=/work", forecast_image,
+            ]
         with (workspace / (script + ".log")).open("w") as log:
             subprocess.run(
-                [sys.executable, str(analysis / script)], cwd=workspace,
+                command, cwd=workspace,
                 env=env, stdout=log, stderr=subprocess.STDOUT, check=True,
             )
 
 
-def reproduce(work_directory: str | Path) -> None:
+def reproduce(work_directory: str | Path, forecast_image: str | None = None) -> None:
     workspace, analysis, expected = prepare_workspace(work_directory)
     revision = snapshot_results(expected)
-    run_scripts(workspace, analysis)
+    run_scripts(workspace, analysis, forecast_image)
     compare_results(expected, analysis / "results")
     print(f"Published headline statistics and tables reproduced against {revision}.", flush=True)
 
@@ -108,8 +115,9 @@ def reproduce(work_directory: str | Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-dir", required=True, type=Path, help="New directory for outputs, fresh cache and logs")
+    parser.add_argument("--forecast-image", help="Run the ADP forecast in the specified locally built Docker image")
     args = parser.parse_args()
-    reproduce(args.work_dir)
+    reproduce(args.work_dir, args.forecast_image)
 
 
 if __name__ == "__main__":

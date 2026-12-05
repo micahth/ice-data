@@ -8,10 +8,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def test_local_report_links_exist():
-    documents = [REPO / "README.md", REPO / "outputs/README.md", REPO / "CASE_STUDY.md",
-                 REPO / "final_report.md", REPO / "dashboard/README.md", REPO / "bi/README.md",
-                 REPO / "sql/README.md", *REPO.glob("analysis/*.md"), *REPO.glob("notebooks/*.md"),
-                 *REPO.glob("docs/*.md")]
+    documents = [REPO / "README.md", REPO / "final_report.md", *REPO.glob("analysis/*.md"), *REPO.glob("docs/*.md")]
     for document in documents:
         for link in re.findall(r"\]\(([^)]+)\)", document.read_text()):
             if "://" not in link and not link.startswith("#"):
@@ -45,9 +42,10 @@ def test_report_headline_and_intervals_match_generated_tables():
     assert (all_exposure.q_bh_all_exposure >= 0.1).all()
     assert f"all {len(all_exposure)} arrest exposure coefficients" in report
     assert f"{all_exposure.q_bh_all_exposure.min():.2f}".lstrip("0") in report
+    methods = (REPO / "docs/reproduction.md").read_text()
     mde = pd.read_csv(REPO / "analysis/results/arrest_mde.csv")
     for value in mde.mde_across_iqr:
-        assert f"{value:.2f}" in report
+        assert f"{value:.2f}" in methods
 
 
 def test_annual_headline_matches_monthly_series():
@@ -57,43 +55,58 @@ def test_annual_headline_matches_monthly_series():
     for year, row in annual.iterrows():
         assert f"{int(row.arrests):,}" in report
         assert f"{row.arrests / row.days_observed:,.1f}" in report
-    for path in ["README.md", "CASE_STUDY.md", "outputs/README.md"]:
+    for path in ["README.md", "final_report.md"]:
         text = (REPO / path).read_text()
         for year in ("2023", "2024", "2025"):
             assert f"{int(annual.loc[year, 'arrests']):,}" in text
 
 
+def test_headline_consistently_leads_with_annual_arrest_comparison():
+    monthly = pd.read_csv(REPO / "analysis/results/monthly_arrests.csv")
+    annual = monthly.groupby(monthly.month.str[:4]).arrests.sum()
+    ratio = annual["2025"] / annual["2024"]
+    assert 2.5 <= ratio < 3
+    headline = (f"**Recorded arrests nearly tripled, from {annual['2024']:,} in 2024 "
+                f"to {annual['2025']:,} in 2025.**")
+    for path in ["README.md", "final_report.md"]:
+        text = (REPO / path).read_text()
+        assert headline in text[:600], path
+
+
 def test_facility_counts_are_supported_by_activity_table():
     changes = pd.read_csv(REPO / "analysis/results/facility_changes.csv")
-    document = (REPO / "analysis/FACILITY_CHANGES.md").read_text()
     first_observed = changes.loc[(changes.pre_stints == 0) & (changes.post_stints >= 25)]
+    document = (REPO / "docs/reproduction.md").read_text()
     assert f"**{len(first_observed)} codes first observed" in document
     assert f"**{changes.change_type.str.contains('STOPPED BOOKING').sum()} codes with no final-90-day bookings" in document
 
 
-def test_detention_sensitivity_report_matches_generated_table():
+def test_detention_sensitivity_documentation_matches_generated_table():
     report = (REPO / "final_report.md").read_text()
+    methods = (REPO / "docs/reproduction.md").read_text()
     table = pd.read_csv(REPO / "analysis/results/detention_censoring_sensitivity.csv")
     populations = table.pivot(index="period", columns="specification", values="adp")
     policies = ["primary", "censor_all", "exclude_all"]
     for period, row in populations.iterrows():
         expected = f"| {period} | " + " | ".join(f"{row[p]:,.1f}" for p in policies) + " |"
-        assert expected in report
+        assert expected in methods
     growth = 100 * (populations.loc["New (2025-Mar 2026)"] / populations.loc["Old (2023-2024)"] - 1)
     expected = "| New vs. old change | " + " | ".join(f"{growth[p]:+.1f}%" for p in policies) + " |"
-    assert expected in report
+    assert expected in methods
+    for policy in policies:
+        assert f"{growth[policy]:.1f}%" in report
 
 
-def test_duration_exclusions_are_reported_from_generated_table():
-    report = (REPO / "final_report.md").read_text()
+def test_duration_exclusions_are_documented_from_generated_table():
+    methods = (REPO / "docs/reproduction.md").read_text()
     duration = pd.read_csv(REPO / "analysis/results/duration_observation_counts.csv").set_index("period")
     old = int(duration.loc["Old (2023-2024)", "excluded_stay_end_only"])
     new = int(duration.loc["New (2025-Mar 2026)", "excluded_stay_end_only"])
-    assert f"{old} and {new} book-ins, respectively" in report
+    assert f"{old} and {new}, respectively, have a valid stay-level end" in methods
 
 
 def test_adp_forecast_documentation_matches_generated_tables():
-    master = (REPO / "analysis/MASTER_RESULTS.md").read_text()
+    master = (REPO / "docs/reproduction.md").read_text()
     report = (REPO / "final_report.md").read_text()
     metrics = pd.read_csv(REPO / "analysis/results/adp_forecast_metrics.csv")
     published = metrics[(metrics.source == "published") & (metrics.period == "full")].set_index("model")
@@ -127,7 +140,7 @@ def test_adp_forecast_documentation_matches_generated_tables():
 
 
 def test_adp_dm_and_interval_claims_match_generated_tables():
-    master = (REPO / "analysis/MASTER_RESULTS.md").read_text()
+    master = (REPO / "docs/reproduction.md").read_text()
     dm = pd.read_csv(REPO / "analysis/results/adp_forecast_dm_tests.csv")
     ab = dm[(dm.source == "published") & (dm.model == "ets_damped") & (dm["loss"] == "abs")].set_index("period")
     assert f"mean absolute-error gain {ab.loc['2025_on', 'mean_loss_diff']:,.1f}, p = {ab.loc['2025_on', 'p_value']:.3f}" in master
