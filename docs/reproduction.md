@@ -127,8 +127,8 @@ diagnostics, and command. This is separate from the published results.
 
 ## AI use
 
-Copilot assisted with code, tests, and documentation. While AI did make 
-recommendations that were considered, the final responsibility for any decisions 
+Copilot assisted with code, tests, and documentation. While AI did make
+recommendations that were considered, the final responsibility for any decisions
 or errors belongs to Micah Holmquist.
 
 
