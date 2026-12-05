@@ -1,5 +1,12 @@
 # ICE arrests and detention, 2023–2026
 
+## Four biggest findings
+
+1. **Arrests nearly tripled.** Recorded arrests rose from 110,108 in 2024 to 317,032 in 2025; the daily pace rose from 300.8 to 868.6.
+2. **The mix shifted.** The convicted-criminal share of arrest records fell from 43.0% to 33.1%, while the pending-charge share rose from 17.4% to 29.0%.
+3. **Convicted-criminal volume still grew.** Convicted-criminal records per day rose from 154.2 to 301.4.
+4. **No clear state-level economic or crime link.** State arrest rates showed no clear link to unemployment, GDP growth or crime in the primary 2025 tests; smaller effects can't be ruled out.
+
 **Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.** The composition of arrest records also shifted: comparing 2023–2024 with January 2025–March 10, 2026, the share classified as convicted-criminal fell from 43.0% to 33.1%, while the share classified as pending criminal charges rose from 17.4% to 29.0%. The daily rate of convicted-criminal records still rose, from 154.2 to 301.4. These are arrest records, not unique people or completed removals.
 
 ![Daily arrest pace by calendar month and year](analysis/figures/monthly_arrests_by_calendar_month.png)
