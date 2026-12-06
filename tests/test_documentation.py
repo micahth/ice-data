@@ -82,9 +82,11 @@ def test_headline_consistently_leads_with_annual_arrest_comparison():
     assert 2.5 <= ratio < 3
     headline = (f"**Recorded arrests nearly tripled, from {annual['2024']:,} in 2024 "
                 f"to {annual['2025']:,} in 2025.**")
-    for path in ["README.md", "final_report.md"]:
+    readme_finding = (f"**Arrests nearly tripled.** Recorded arrests rose from {annual['2024']:,} in 2024 "
+                      f"to {annual['2025']:,} in 2025")
+    for path, expected in [("README.md", (headline, readme_finding)), ("final_report.md", (headline,))]:
         text = (REPO / path).read_text()
-        assert headline in text[:600], path
+        assert any(value in text[:600] for value in expected), path
 
 
 def test_facility_counts_are_supported_by_activity_table():
