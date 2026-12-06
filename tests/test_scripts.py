@@ -45,3 +45,18 @@ def test_publication_figures_run_from_small_committed_tables(tmp_path):
     assert (tmp_path / "fig6_arrest_coefficients.png").stat().st_size > 10000
     assert (tmp_path / "monthly_arrests_by_calendar_month.png").stat().st_size > 10000
     assert (tmp_path / "monthly_adp_forecast.png").stat().st_size > 10000
+
+
+def test_arrest_cleaning_flow_cli_runs_on_fixture(tmp_path):
+    output = tmp_path / "flow.csv"
+    figure = tmp_path / "flow.png"
+    env = os.environ | {"PYTHONPATH": str(REPO / "analysis")}
+    subprocess.run(
+        [sys.executable, "-m", "arrest_cleaning",
+         "--source", str(REPO / "tests/fixtures/arrests.csv"),
+         "--output", str(output), "--figure", str(figure)],
+        env=env, check=True, capture_output=True,
+    )
+    flow = pd.read_csv(output).set_index("stage")
+    assert flow.loc["Analysis cohort", "rows"] == 5
+    assert figure.stat().st_size > 10000

@@ -61,6 +61,20 @@ def test_annual_headline_matches_monthly_series():
             assert f"{int(annual.loc[year, 'arrests']):,}" in text
 
 
+def test_cleaning_flow_figure_counts_match_documented_cohort():
+    flow = pd.read_csv(REPO / "analysis/results/arrest_cleaning_flow.csv")
+    counts = flow.set_index("stage").rows
+    report = (REPO / "final_report.md").read_text()
+    assert counts["Raw export"] == 713_464
+    assert counts["Duplicate-flagged rows"] == 8_178
+    assert counts["Missing or invalid dates"] == 0
+    assert counts["Outside analysis window"] == 48_367
+    assert counts["Analysis cohort"] == 656_919
+    assert counts["Raw export"] == counts.iloc[1:].sum()
+    assert "arrest_cleaning_flow.png" in report
+    assert f"{int(counts['Analysis cohort']):,}" in report
+
+
 def test_headline_consistently_leads_with_annual_arrest_comparison():
     monthly = pd.read_csv(REPO / "analysis/results/monthly_arrests.csv")
     annual = monthly.groupby(monthly.month.str[:4]).arrests.sum()
@@ -68,9 +82,11 @@ def test_headline_consistently_leads_with_annual_arrest_comparison():
     assert 2.5 <= ratio < 3
     headline = (f"**Recorded arrests nearly tripled, from {annual['2024']:,} in 2024 "
                 f"to {annual['2025']:,} in 2025.**")
-    for path in ["README.md", "final_report.md"]:
+    readme_finding = (f"**Arrests nearly tripled.** Recorded arrests rose from {annual['2024']:,} in 2024 "
+                      f"to {annual['2025']:,} in 2025")
+    for path, expected in [("README.md", (headline, readme_finding)), ("final_report.md", (headline,))]:
         text = (REPO / path).read_text()
-        assert headline in text[:600], path
+        assert any(value in text[:600] for value in expected), path
 
 
 def test_facility_counts_are_supported_by_activity_table():
