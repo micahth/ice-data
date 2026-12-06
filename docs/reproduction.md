@@ -24,6 +24,9 @@ Tests and figures use synthetic fixtures and committed result tables; neither
 requires raw LFS data. The sections below document sources, model specifications,
 tables, and limitations.
 
+To regenerate the raw-to-analysis arrest cleaning figure and its count table,
+hydrate the arrest CSV first, then run `PYTHONPATH=analysis python -m arrest_cleaning`.
+
 ## Reproduce published results
 
 The published analysis uses the four July 24, 2026 CSVs listed with hashes,

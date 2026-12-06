@@ -61,6 +61,20 @@ def test_annual_headline_matches_monthly_series():
             assert f"{int(annual.loc[year, 'arrests']):,}" in text
 
 
+def test_cleaning_flow_figure_counts_match_documented_cohort():
+    flow = pd.read_csv(REPO / "analysis/results/arrest_cleaning_flow.csv")
+    counts = flow.set_index("stage").rows
+    report = (REPO / "final_report.md").read_text()
+    assert counts["Raw export"] == 713_464
+    assert counts["Duplicate-flagged rows"] == 8_178
+    assert counts["Missing or invalid dates"] == 0
+    assert counts["Outside analysis window"] == 48_367
+    assert counts["Analysis cohort"] == 656_919
+    assert counts["Raw export"] == counts.iloc[1:].sum()
+    assert "arrest_cleaning_flow.png" in report
+    assert f"{int(counts['Analysis cohort']):,}" in report
+
+
 def test_headline_consistently_leads_with_annual_arrest_comparison():
     monthly = pd.read_csv(REPO / "analysis/results/monthly_arrests.csv")
     annual = monthly.groupby(monthly.month.str[:4]).arrests.sum()

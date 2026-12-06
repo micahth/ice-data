@@ -18,6 +18,14 @@ Arrest activity rose sharply in 2025, and detention populations grew across all 
 
 The 2025 daily pace was 188.7% above 2024, after a 27.9% decline in 2024 from 2023. The partial 2026 pace is not seasonally adjusted.
 
+### From raw rows to the analysis cohort
+
+Of 713,464 raw rows, 8,178 duplicate-flagged rows and 48,367 records outside the analysis window were excluded, leaving **656,919 records** for analysis. No records had missing or invalid dates. The figure shows each step.
+
+![Waterfall chart of raw arrest rows, exclusions, and final analysis cohort](analysis/figures/arrest_cleaning_flow.png)
+
+Counts: [cleaning-flow table](analysis/results/arrest_cleaning_flow.csv). To regenerate the table and figure after hydrating the published arrest CSV, run `PYTHONPATH=analysis python -m arrest_cleaning`.
+
 The following longer-window comparison provides criminality and geography context:
 
 | Measure | 2023–2024 | Jan 2025–Mar 10, 2026 |

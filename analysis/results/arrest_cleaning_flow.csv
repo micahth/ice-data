@@ -1,0 +1,6 @@
+stage,rows,kind
+Raw export,713464,total
+Duplicate-flagged rows,8178,excluded
+Missing or invalid dates,0,excluded
+Outside analysis window,48367,excluded
+Analysis cohort,656919,final
