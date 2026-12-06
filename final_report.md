@@ -78,6 +78,8 @@ With only 44–50 states, the models have limited precision. Approximate detecti
 
 A one-month-ahead forecast of the average daily detained population (ADP) did not beat the last-month baseline over the full published sample (mean absolute error 1,950.5 for last-month vs 2,023.8 for the best fitted model, damped-trend ETS). ETS did better only in 2025 onward, over 18 forecasts. Record-level ADP is 3.29% below ICE's published ADP on average, so the two series are reported separately. Details are in the [methods guide](docs/reproduction.md#portfolio-examples).
 
+An experimental record-level stock-and-flow backtest had lower probabilistic error than the last-month stock baseline (CRPS 2,322 vs 2,534), but higher mean absolute error (3,106 vs 2,534); its 80% and 95% intervals each covered only 10 of 14 months. It does not support an operational projection. See the [methods guide](docs/reproduction.md#record-level-stock-and-flow-experiment).
+
 ## Methods and limitations
 
 Arrests are records, not people or removals; apprehension locations are not necessarily residences or workplaces. The 2025 split is a calendar-year comparison, not an intervention-date design. Detention estimates depend on assumptions about missing book-outs, and the analysis does not report release rates.
