@@ -155,6 +155,22 @@ def test_adp_forecast_documentation_matches_generated_tables():
     assert f"{audit.overlap_person_days.sum():,.0f} person-days" in master
 
 
+def test_record_level_flow_forecast_documentation_matches_generated_tables():
+    master = (REPO / "docs/reproduction.md").read_text()
+    report = (REPO / "final_report.md").read_text()
+    metrics = pd.read_csv(REPO / "analysis/results/detention_flow_metrics.csv")
+    stock = metrics[(metrics.target == "stock_end")].set_index("method")
+    flow = stock.loc["seasonal_flow_bootstrap"]
+    last = stock.loc["last_month_stock"]
+    predictions = pd.read_csv(REPO / "analysis/results/detention_flow_backtest.csv")
+    assert f"CRPS is {flow.mean_crps:,.1f} versus {last.mean_crps:,.1f}" in master
+    assert f"MAE is worse ({flow.mae:,.1f} versus {last.mae:,.1f})" in master
+    assert f"cover only {int(flow.cover80 * len(predictions))} of {len(predictions)} targets" in master
+    assert f"CRPS {flow.mean_crps:,.0f} vs {last.mean_crps:,.0f}" in report
+    assert f"mean absolute error ({flow.mae:,.0f} vs {last.mae:,.0f})" in report
+    assert f"covered only {int(flow.cover80 * len(predictions))} of {len(predictions)} months" in report
+
+
 def test_adp_dm_and_interval_claims_match_generated_tables():
     master = (REPO / "docs/reproduction.md").read_text()
     dm = pd.read_csv(REPO / "analysis/results/adp_forecast_dm_tests.csv")

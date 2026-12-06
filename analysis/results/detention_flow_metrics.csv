@@ -1,0 +1,6 @@
+target,method,n_forecasts,mae,rmse,mean_crps,cover80,width80,cover95,width95
+inflows,seasonal_flow_bootstrap,14,8715.5,10822.9337,6181.8367,,,,
+outflows,seasonal_flow_bootstrap,14,8774.9286,10166.0747,6453.5541,,,,
+stock_end,seasonal_flow_bootstrap,14,3106.1429,4070.5348,2321.8585,0.7143,6612.6429,0.7143,10882.2143
+stock_end,last_month_stock,14,2534.2857,3087.7611,2534.2857,,,,
+stock_end,seasonal_naive_stock,14,17633.0,19529.4867,17633.0,,,,

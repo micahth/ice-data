@@ -145,3 +145,26 @@ def test_adp_forecast_outputs_are_internally_consistent():
     records = pd.read_csv(RESULTS / "monthly_adp_records.csv")
     assert set(reconciliation.month) <= set(records.month)
     assert set(reconciliation.month) <= set(pd.to_datetime(published.month).dt.strftime("%Y-%m"))
+
+
+def test_record_level_flow_outputs_reconcile_and_forecast_without_leakage():
+    flows = pd.read_csv(RESULTS / "detention_monthly_flows.csv")
+    predictions = pd.read_csv(RESULTS / "detention_flow_backtest.csv")
+    metrics = pd.read_csv(RESULTS / "detention_flow_metrics.csv")
+    exclusions = pd.read_csv(RESULTS / "detention_flow_exclusions.csv")
+    assert flows.month.iloc[0] == "2023-01" and flows.month.iloc[-1] == "2026-02"
+    assert (flows.stock_start + flows.inflows - flows.outflows == flows.stock_end).all()
+    assert len(predictions) == 14
+    assert (pd.PeriodIndex(predictions.train_end, freq="M") < pd.PeriodIndex(predictions.month, freq="M")).all()
+    assert predictions[["inflows_crps", "outflows_crps", "stock_crps"]].ge(0).all().all()
+    stock = metrics[metrics.target == "stock_end"].set_index("method")
+    assert set(stock.index) == {"seasonal_flow_bootstrap", "last_month_stock", "seasonal_naive_stock"}
+    model = stock.loc["seasonal_flow_bootstrap"]
+    assert model.mae == pytest.approx((predictions.forecast_stock_end - predictions.actual_stock_end).abs().mean())
+    assert model.mean_crps == pytest.approx(predictions.stock_crps.mean())
+    assert model.cover80 == pytest.approx(
+        ((predictions.actual_stock_end >= predictions.stock_lower80)
+         & (predictions.actual_stock_end <= predictions.stock_upper80)).mean(),
+        abs=1e-4,
+    )
+    assert exclusions.set_index("reason").loc["included", "records"] == 1_085_136

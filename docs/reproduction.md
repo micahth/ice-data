@@ -79,6 +79,7 @@ python analysis/download_official_adp.py
 python analysis/audit_detention_intervals.py
 python analysis/07_monthly_adp.py
 python analysis/forecast_adp.py
+python analysis/forecast_detention_flows.py
 python analysis/06_figures.py
 ```
 
@@ -272,7 +273,7 @@ Use the [reproduction commands](#reproduce-published-results): run scripts `01`�
 | `download_official_adp.py` | Pinned `data/ice_published_adp_monthly.csv`, `published_adp_revisions` |
 | `audit_detention_intervals.py` | `detention_interval_audit` |
 | `07_monthly_adp.py` | `monthly_adp_records`, `adp_series_reconciliation` |
-| `forecast_arrests.py`, `forecast_adp.py` | Arrest and ADP forecast backtests, metrics, projections, and tests |
+| `forecast_arrests.py`, `forecast_adp.py`, `forecast_detention_flows.py` | Arrest, ADP, and experimental record-level flow backtests |
 | `06_figures.py` | Monthly arrest chart, geography/operator charts, labeled detention scatter, arrest coefficient intervals |
 
 All tables live in `results/` as ordinary Git CSVs. `pytest` checks synthetic cohorts, boundary/censoring cases, covariance selection against statsmodels, confidence-interval arithmetic, download failure behavior, reproduction mismatch detection, lightweight EDA/figure execution and aggregate reconciliation. CI never hydrates raw LFS or contacts data services; use `reproduce.py` for the separate full-data check.
@@ -341,6 +342,31 @@ paired forecasts; they are descriptive and not multiplicity-adjusted.
 No model beats last-month over the full published sample or in 2022–2024. Damped-trend ETS has lower MAE only from 2025 onward (2,232.4 vs 2,722.5 over 18 forecasts, MASE 0.82), and on the 14-forecast records sample (MAE 2,223.7 vs 2,479.4); the records series gets intervals for only 8 of its 14 forecasts, so its coverage (0.75 and 0.75 for last-month) is too noisy to judge. Last-month's 80% and 95% intervals cover 0.80 and 0.96 of published full-sample actuals. Diebold-Mariano tests against last-month (descriptive; no multiplicity adjustment) do not find ETS's 2025-onward gain significant (mean absolute-error gain 490.1, p = 0.130), and ETS is significantly worse in 2022–2024 (p = 0.047). Adding the arrest forecast as an input on the records series does not help (MAE 2,488.0 vs 2,479.4; p = 0.989). These forecasts come from few, serially dependent origins across a regime change, so they are not evidence of deployment readiness. The July 2026 published value is excluded as partial (the file was pulled July 11). Nothing here is causal. `adp_forecast_backtest.csv`, `adp_forecast_metrics.csv` (by source, model and period) and `adp_forecast_projection.csv` hold the outputs; `figures/monthly_adp_forecast.png` plots them.
 
 ![Monthly ADP backtest](../analysis/figures/monthly_adp_forecast.png)
+
+#### Record-level stock-and-flow experiment
+
+`python analysis/forecast_detention_flows.py` starts from the 1,087,417
+stay-level records and merges overlapping or adjacent intervals for the same
+person, avoiding transfer double-counting. Records without a person ID are
+treated as separate anonymous stays. The existing primary rule excludes
+2,281 open records booked before 2025 and censors later open records at the
+March 11, 2026 cutoff. The monthly person-level stock-flow identity is checked
+for every complete month from January 2023 through February 2026.
+
+The expanding-window backtest starts with 24 months and evaluates 14
+one-month-ahead targets (January 2025–February 2026). It forecasts entries and
+exits separately using the same month one year earlier, then bootstraps paired
+historical flow errors (5,000 draws) to reconstruct month-end stock and form
+80%/95% intervals. Stock is compared with last-month and seasonal-naive
+baselines. Flow-model stock CRPS is 2,321.9 versus 2,534.3 for last-month;
+however, its MAE is worse (3,106.1 versus 2,534.3), and both interval levels
+cover only 10 of 14 targets. The short, regime-shifted sample therefore gives
+a mixed and under-calibrated result, not a basis for a population or capacity
+projection. No forward projection is published. Outputs are
+[`detention_monthly_flows.csv`](../analysis/results/detention_monthly_flows.csv),
+[`detention_flow_backtest.csv`](../analysis/results/detention_flow_backtest.csv),
+[`detention_flow_metrics.csv`](../analysis/results/detention_flow_metrics.csv),
+and [`detention_flow_exclusions.csv`](../analysis/results/detention_flow_exclusions.csv).
 
 ## Recorded facility activity changes
 
