@@ -7,7 +7,7 @@ For details, see [cohorts](#cohorts-and-denominators),
 [facility activity](#recorded-facility-activity-changes), and
 [survival analysis](#exploratory-detention-stay-survival-analysis).
 
-## Setup
+## Setup 
 
 Use Python 3.11 or 3.12. Direct dependencies are pinned, but transitive
 dependencies are not locked.
@@ -56,6 +56,9 @@ other stages use the host Python environment. Without `--forecast-image`, the
 forecast uses host libraries and may differ because the ETS optimizer is
 sensitive to numerical-library variations. Repeated container runs matched on
 the machine used for regeneration; other machines are not guaranteed to match.
+
+An earlier isolated run matched the 30 tables then present, but a subsequent full comparison failed. The current runner includes the newer ADP stages, but a successful full comparison against the current set of tables has not been verified.
+
 
 Alternatively, hydrate and verify the same LFS objects:
 
