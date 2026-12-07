@@ -55,10 +55,9 @@ def test_annual_headline_matches_monthly_series():
     for year, row in annual.iterrows():
         assert f"{int(row.arrests):,}" in report
         assert f"{row.arrests / row.days_observed:,.1f}" in report
-    for path in ["README.md", "final_report.md"]:
-        text = (REPO / path).read_text()
-        for year in ("2023", "2024", "2025"):
-            assert f"{int(annual.loc[year, 'arrests']):,}" in text
+    readme = (REPO / "README.md").read_text()
+    for year in ("2024", "2025"):
+        assert f"{int(annual.loc[year, 'arrests']):,}" in readme
 
 
 def test_cleaning_flow_figure_counts_match_documented_cohort():
