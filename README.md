@@ -13,4 +13,4 @@
 
 A reproducible analysis of ICE arrest and detention records, from data cleaning through trend analysis, statistical modeling, forecasts, and published reports and figures. Skills used: Python, pandas, statsmodels, time-series forecasting, data visualization, automated testing, and GitHub Actions.
 
-**Explore:** [Report](final_report.md) · [Methods and reproduction](docs/reproduction.md) · [Design decisions](docs/reproduction.md#design-rationale) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)
+**Explore:** [Live dashboard](https://ice-data-xjpqbwegsjhgxbpmbh3kch.streamlit.app) [Report](final_report.md) · [Methods and reproduction](docs/reproduction.md) · [Design decisions](docs/reproduction.md#design-rationale) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)
