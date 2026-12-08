@@ -10,6 +10,7 @@ from arrest_common import ARREST_DAYS, clean_arrests, monthly_arrests
 from dashboard import location_view
 from forecast_arrests import backtest
 from sql_arrests import aggregate_arrests, run_sql
+from build_sql_database import build_database
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -65,6 +66,41 @@ def test_sql_reads_original_latin1_csv_without_pandas_conversion(tmp_path, monke
     landmark = pd.read_csv(tmp_path / "results/arrests_by_landmark.csv").set_index("landmark")
     assert landmark.loc["CAF\u00c9", "old"] == 1
     assert pd.read_csv(tmp_path / "results/arrest_summary.csv").arrests.sum() == 5
+
+
+def test_analytical_database_and_queries(tmp_path, monkeypatch):
+    from data_common import CSV_INPUTS
+    import sql_arrests
+
+    monkeypatch.delenv("ICE_DATA_DIR", raising=False)
+    monkeypatch.setattr(sql_arrests, "REPO", tmp_path)
+    (tmp_path / "data").mkdir()
+    raw = pd.read_csv(REPO / "tests/fixtures/arrests.csv")
+    raw.to_csv(tmp_path / "data" / CSV_INPUTS["arrests"][0], index=False, encoding="latin-1")
+    database = tmp_path / "analytics.duckdb"
+    with duckdb.connect(str(database)) as connection:
+        assert build_database(connection) == 5
+    with duckdb.connect(str(database), read_only=True) as connection:
+        queries = sorted((REPO / "analysis/sql/questions").glob("*.sql"))
+        assert len(queries) == 8
+        results = {query.stem: connection.execute(query.read_text()).df() for query in queries}
+        monthly = results["01_monthly_change"].set_index("month")
+        assert monthly.loc[pd.Timestamp("2023-01-01"), "arrests"] == 1
+        assert monthly.loc[pd.Timestamp("2023-02-01"), "change_pct"] == -100
+        assert pd.isna(monthly.loc[pd.Timestamp("2023-03-01"), "change_pct"])
+        assert monthly.loc[pd.Timestamp("2026-03-01"), "partial_month"]
+        seasonality = results["06_monthly_seasonality"].set_index("month")
+        assert seasonality.loc[pd.Timestamp("2023-02-01"), "arrests"] == 0
+        assert seasonality.loc[pd.Timestamp("2026-03-01"), "observed_days"] == 10
+        assert seasonality.loc[pd.Timestamp("2026-03-01"), "arrests_per_day"] == pytest.approx(0.1)
+        ranks = results["02_state_ranking"]
+        assert ranks.loc[ranks.year == 2025, "arrests"].sum() == 2
+        shares = results["03_state_share_shift"]
+        assert shares.old_share_pct.sum() == pytest.approx(100)
+        assert shares.new_share_pct.sum() == pytest.approx(100)
+        assert results["05_criminality_mix"].groupby("era").share_pct.sum().tolist() == pytest.approx([100, 100])
+        assert len(results["07_facility_activity"]) == len(pd.read_csv(REPO / "analysis/results/facility_changes.csv"))
+        assert len(results["08_detention_state_capacity"]) == len(pd.read_csv(REPO / "analysis/results/by_state.csv"))
 
 
 def forecast_fixture():
