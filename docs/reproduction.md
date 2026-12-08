@@ -110,6 +110,45 @@ be deployed on Streamlit Community Cloud using this repository, the desired
 published branch, and `analysis/dashboard.py` as the entry point. No hosted
 deployment has been verified.
 
+## Analytical SQL
+
+Build a local DuckDB database using the same deduplication and date-window SQL
+as the existing arrest aggregation. First obtain the published inputs using
+the [download instructions](#reproduce-published-results), then run:
+
+```bash
+python analysis/build_sql_database.py /tmp/ice-analytics.duckdb
+python -c "import duckdb; c=duckdb.connect('/tmp/ice-analytics.duckdb', read_only=True); print(c.execute(open('analysis/sql/questions/01_monthly_change.sql').read()).df().to_string(index=False))"
+```
+
+The database path must not already exist. With `ICE_DATA_DIR` set, the builder
+uses the alternative parquet source instead, which does not reproduce the
+published arrest counts. The database contains record-level information; keep
+it local and protect it appropriately.
+
+| Table | Grain and columns | Source |
+|---|---|---|
+| `arrests` | One deduplicated arrest record: `arrest_date` (timestamp), `state`, `aor`, `landmark`, `criminality`, `era` (text) | Published arrest CSV, filtered to [2023-01-01, 2026-03-11); unknown locations and criminality are labeled `Unknown` |
+| `facility_activity` | One flagged facility code: `code`, `facility`, `state`, `operator_class`, `change_type`, `first_bookin`, `last_bookin`, `pre_stints`, `post_stints`, `names_seen` | Committed `facility_changes.csv`; only codes meeting an activity or name-change rule |
+| `detention_by_state` | One facility state and period: `state`, `period`, `book_ins`, `unique_people`, stint-duration and criminality summaries, `adp`, population and normalized rates | Committed `by_state.csv`; aggregate facility-location measures |
+
+The detention tables use committed published aggregates even when an
+alternative arrest source is selected. They cannot establish a person-level
+arrest-to-detention flow. Book-ins include transfers, facility location is not
+residence, operator classes are inferred, and flagged activity does not prove a
+facility opened or closed. See [facility activity](#recorded-facility-activity-changes).
+
+Run any of these independent queries by substituting its path in the command:
+
+1. [Monthly arrest changes](../analysis/sql/questions/01_monthly_change.sql): volume and month-over-month change, including zero months and partial March 2026.
+2. [State rankings](../analysis/sql/questions/02_state_ranking.sql): annual rankings with ties.
+3. [State share shifts](../analysis/sql/questions/03_state_share_shift.sql): change in share between the two observation periods.
+4. [Area-of-responsibility pace](../analysis/sql/questions/04_aor_daily_pace.sql): daily rates adjusted for unequal period lengths.
+5. [Criminality mix](../analysis/sql/questions/05_criminality_mix.sql): counts and within-period shares.
+6. [Calendar-month pace](../analysis/sql/questions/06_monthly_seasonality.sql): daily rates with observed days for the partial month.
+7. [Flagged facility activity](../analysis/sql/questions/07_facility_activity.sql): book-ins for codes flagged for changes, not all facilities.
+8. [Detention by facility state](../analysis/sql/questions/08_detention_state_capacity.sql): ADP, normalized rates and book-ins.
+
 ## Detention survival analysis
 
 See [survival analysis](#exploratory-detention-stay-survival-analysis) for the cohort, censoring rule, model,

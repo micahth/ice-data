@@ -55,28 +55,32 @@ def aggregate_arrests(connection):
     return tables
 
 
+def load_raw_arrests(connection):
+    downloaded = os.environ.get("ICE_DATA_DIR")
+    if downloaded:
+        connection.read_parquet(str(Path(downloaded) / "arrests-latest.parquet")).create_view("raw_arrests")
+    else:
+        source = REPO / "data" / CSV_INPUTS["arrests"][0]
+        with source.open("rb") as stream:
+            if stream.read(42).startswith(b"version https://git-lfs.github.com/spec/v1"):
+                raise ValueError(f"{source.name} is an LFS pointer; hydrate this input or set ICE_DATA_DIR")
+        connection.execute("""
+            CREATE TEMP TABLE raw_arrests AS
+            SELECT apprehension_date, duplicate_drop_row,
+                   apprehension_state_filled_in, apprehension_state_original,
+                   apprehension_aor, apprehension_site_landmark, apprehension_criminality
+            FROM read_csv($source, all_varchar = true, encoding = 'latin-1',
+                          nullstr = $null_values)
+        """, {"source": str(source), "null_values": [
+            "", "NA", "N/A", "NaN", "nan", "NULL", "null", "None", "<NA>",
+            "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "1.#IND",
+            "1.#QNAN", "-NaN", "-nan",
+        ]})
+
+
 def run_sql(output_directory):
     with duckdb.connect() as connection:
-        downloaded = os.environ.get("ICE_DATA_DIR")
-        if downloaded:
-            connection.read_parquet(str(Path(downloaded) / "arrests-latest.parquet")).create_view("raw_arrests")
-        else:
-            source = REPO / "data" / CSV_INPUTS["arrests"][0]
-            with source.open("rb") as stream:
-                if stream.read(42).startswith(b"version https://git-lfs.github.com/spec/v1"):
-                    raise ValueError(f"{source.name} is an LFS pointer; hydrate this input or set ICE_DATA_DIR")
-            connection.execute("""
-                CREATE TEMP TABLE raw_arrests AS
-                SELECT apprehension_date, duplicate_drop_row,
-                       apprehension_state_filled_in, apprehension_state_original,
-                       apprehension_aor, apprehension_site_landmark, apprehension_criminality
-                FROM read_csv($source, all_varchar = true, encoding = 'latin-1',
-                              nullstr = $null_values)
-            """, {"source": str(source), "null_values": [
-                "", "NA", "N/A", "NaN", "nan", "NULL", "null", "None", "<NA>",
-                "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "1.#IND",
-                "1.#QNAN", "-NaN", "-nan",
-            ]})
+        load_raw_arrests(connection)
         tables = aggregate_arrests(connection)
     output_directory = Path(output_directory)
     output_directory.mkdir(parents=True, exist_ok=True)
