@@ -18,6 +18,14 @@
     "detention_stints_part3.csv": {
       "sha256": "dc08d7ab26193f002b1d812338a199c771abfe1310a283258926c979e6ba8999",
       "size": 514072292
+    },
+    "detention_stays_2026-07-24_part1.csv": {
+      "sha256": "d9359f68595ebef0c4baf530e20776c8200bc8f0762de1a20a059ad84c4f84a4",
+      "size": 795049234
+    },
+    "detention_stays_2026-07-24_part2.csv": {
+      "sha256": "1e7adffd01be10d9a222fbba9a1e4b808ce999a15da3b705f93f51886cb1203c",
+      "size": 66545174
     }
   }
 }

@@ -1,5 +1,9 @@
 # Recorded arrests nearly tripled from 2024 to 2025
 
+## So what?
+
+ICE arrest records nearly tripled from 2024 to 2025, and the detention population also grew. State comparisons found no clear link between arrest rates and crime or economic changes. Forecasts did not beat a simple estimate based on the previous month, so this report describes recent activity rather than reliably predicting what comes next.
+
 Micah Holmquist | Deportation Data Project CSV exports dated July 24, 2026
 
 **Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.**
@@ -74,11 +78,9 @@ The table shows 2025 estimates per additional 10 arrests per 100,000 residents. 
 
 With only 44–50 states, the models have limited precision. Approximate detection limits and the corrected control-data coverage are detailed in the [methods guide](docs/reproduction.md#research-design-and-uncertainty).
 
-### Detention-population forecast
+### Forecasting
 
-A one-month-ahead forecast of the average daily detained population (ADP) did not beat the last-month baseline over the full published sample (mean absolute error 1,950.5 for last-month vs 2,023.8 for the best fitted model, damped-trend ETS). ETS did better only in 2025 onward, over 18 forecasts. Record-level ADP is 3.29% below ICE's published ADP on average, so the two series are reported separately. Details are in the [methods guide](docs/reproduction.md#portfolio-examples).
-
-An experimental record-level stock-and-flow backtest had lower probabilistic error than the last-month stock baseline (CRPS 2,322 vs 2,534), but higher mean absolute error (3,106 vs 2,534); its 80% and 95% intervals each covered only 10 of 14 months. It does not support an operational projection. See the [methods guide](docs/reproduction.md#record-level-stock-and-flow-experiment).
+The arrest forecast and primary published detention forecast did not beat a simple last-month baseline over their full evaluation periods. A few shorter detention subsets showed isolated model gains, but the experimental flow forecast was mixed and its intervals missed too often. These short backtests are not reliable operational forecasts; see the [methods guide](docs/reproduction.md#portfolio-examples) for details.
 
 ## Methods and limitations
 

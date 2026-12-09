@@ -20,11 +20,13 @@ def test_reproduction_runs_adp_stages_after_their_inputs():
         "03_facility_changes.py",
         "04_arrest_locations.py",
         "05_arrest_regressions.py",
+        "arrest_cleaning.py",
         "forecast_arrests.py",
         "download_official_adp.py",
         "audit_detention_intervals.py",
         "07_monthly_adp.py",
         "forecast_adp.py",
+        "forecast_detention_flows.py",
     )
 
 
@@ -48,7 +50,9 @@ def test_forecast_stage_uses_selected_runtime(tmp_path, monkeypatch, image):
 
 def test_manifest_covers_exact_pipeline_inputs_and_matches_pinned_lfs_objects():
     manifest = download_data.published_manifest()
-    assert set(manifest["files"]) == set(CSV_INPUTS["arrests"] + CSV_INPUTS["detention-stints"])
+    assert set(manifest["files"]) == set(
+        CSV_INPUTS["arrests"] + CSV_INPUTS["detention-stints"] + CSV_INPUTS["detention-stays"]
+    )
     guide = (REPO / "docs/reproduction.md").read_text()
     for name, metadata in manifest["files"].items():
         pointer = subprocess.check_output(
