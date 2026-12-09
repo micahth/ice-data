@@ -7,7 +7,7 @@ For details, see [cohorts](#cohorts-and-denominators),
 [facility activity](#recorded-facility-activity-changes), and
 [survival analysis](#exploratory-detention-stay-survival-analysis).
 
-## Setup 
+## Setup
 
 Use Python 3.11 or 3.12. Direct dependencies are pinned, but transitive
 dependencies are not locked.
@@ -134,8 +134,8 @@ diagnostics, and command. This is separate from the published results.
 
 ## AI use
 
-Copilot assisted with code, tests, and documentation. While AI did make 
-recommendations that were considered, the final responsibility for any decisions 
+Copilot assisted with code, tests, and documentation. While AI did make
+recommendations that were considered, the final responsibility for any decisions
 or errors belongs to Micah Holmquist.
 
 
