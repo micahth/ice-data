@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from arrest_cleaning import cleaning_flow, plot_cleaning_flow
 from arrest_common import ARREST_DAYS, clean_arrests, monthly_arrests
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -26,3 +27,22 @@ def test_monthly_output_retains_empty_months_and_marks_partial_month():
     assert monthly.loc[monthly.month == "2023-02", "arrests"].item() == 0
     assert monthly.loc[monthly.month == "2024-02", "days_observed"].item() == 29
     assert monthly.loc[monthly.month == "2026-03", "days_observed"].item() == 10
+
+
+def test_cleaning_flow_accounts_for_all_rows_and_renders(tmp_path):
+    raw = pd.read_csv(FIXTURES / "arrests.csv")
+    flow = cleaning_flow(raw).set_index("stage")
+    assert flow.rows.to_dict() == {
+        "Raw export": 10,
+        "Duplicate-flagged rows": 1,
+        "Missing or invalid dates": 1,
+        "Outside analysis window": 3,
+        "Analysis cohort": 5,
+    }
+    assert flow.loc["Raw export", "rows"] == flow.loc[
+        ["Duplicate-flagged rows", "Missing or invalid dates", "Outside analysis window", "Analysis cohort"],
+        "rows",
+    ].sum()
+    figure = tmp_path / "cleaning.png"
+    plot_cleaning_flow(flow.reset_index(), figure)
+    assert figure.stat().st_size > 10000

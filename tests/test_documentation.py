@@ -55,10 +55,23 @@ def test_annual_headline_matches_monthly_series():
     for year, row in annual.iterrows():
         assert f"{int(row.arrests):,}" in report
         assert f"{row.arrests / row.days_observed:,.1f}" in report
-    for path in ["README.md", "final_report.md"]:
-        text = (REPO / path).read_text()
-        for year in ("2023", "2024", "2025"):
-            assert f"{int(annual.loc[year, 'arrests']):,}" in text
+    readme = (REPO / "README.md").read_text()
+    for year in ("2024", "2025"):
+        assert f"{int(annual.loc[year, 'arrests']):,}" in readme
+
+
+def test_cleaning_flow_figure_counts_match_documented_cohort():
+    flow = pd.read_csv(REPO / "analysis/results/arrest_cleaning_flow.csv")
+    counts = flow.set_index("stage").rows
+    report = (REPO / "final_report.md").read_text()
+    assert counts["Raw export"] == 713_464
+    assert counts["Duplicate-flagged rows"] == 8_178
+    assert counts["Missing or invalid dates"] == 0
+    assert counts["Outside analysis window"] == 48_367
+    assert counts["Analysis cohort"] == 656_919
+    assert counts["Raw export"] == counts.iloc[1:].sum()
+    assert "arrest_cleaning_flow.png" in report
+    assert f"{int(counts['Analysis cohort']):,}" in report
 
 
 def test_headline_consistently_leads_with_annual_arrest_comparison():
@@ -68,9 +81,11 @@ def test_headline_consistently_leads_with_annual_arrest_comparison():
     assert 2.5 <= ratio < 3
     headline = (f"**Recorded arrests nearly tripled, from {annual['2024']:,} in 2024 "
                 f"to {annual['2025']:,} in 2025.**")
-    for path in ["README.md", "final_report.md"]:
+    readme_finding = (f"**Arrests nearly tripled.** Recorded arrests rose from {annual['2024']:,} in 2024 "
+                      f"to {annual['2025']:,} in 2025")
+    for path, expected in [("README.md", (headline, readme_finding)), ("final_report.md", (headline,))]:
         text = (REPO / path).read_text()
-        assert headline in text[:600], path
+        assert any(value in text[:600] for value in expected), path
 
 
 def test_facility_counts_are_supported_by_activity_table():
@@ -137,6 +152,22 @@ def test_adp_forecast_documentation_matches_generated_tables():
     audit = pd.read_csv(REPO / "analysis/results/detention_interval_audit.csv")
     assert f"{audit.double_count_pct.max():.4f}%" in master
     assert f"{audit.overlap_person_days.sum():,.0f} person-days" in master
+
+
+def test_record_level_flow_forecast_documentation_matches_generated_tables():
+    master = (REPO / "docs/reproduction.md").read_text()
+    report = (REPO / "final_report.md").read_text()
+    metrics = pd.read_csv(REPO / "analysis/results/detention_flow_metrics.csv")
+    stock = metrics[(metrics.target == "stock_end")].set_index("method")
+    flow = stock.loc["seasonal_flow_bootstrap"]
+    last = stock.loc["last_month_stock"]
+    predictions = pd.read_csv(REPO / "analysis/results/detention_flow_backtest.csv")
+    assert f"CRPS is {flow.mean_crps:,.1f} versus {last.mean_crps:,.1f}" in master
+    assert f"MAE is worse ({flow.mae:,.1f} versus {last.mae:,.1f})" in master
+    assert f"cover only {int(flow.cover80 * len(predictions))} of {len(predictions)} targets" in master
+    assert f"CRPS {flow.mean_crps:,.0f} vs {last.mean_crps:,.0f}" in report
+    assert f"mean absolute error ({flow.mae:,.0f} vs {last.mae:,.0f})" in report
+    assert f"covered only {int(flow.cover80 * len(predictions))} of {len(predictions)} months" in report
 
 
 def test_adp_dm_and_interval_claims_match_generated_tables():

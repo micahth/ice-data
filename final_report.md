@@ -18,6 +18,14 @@ Arrest activity rose sharply in 2025, and detention populations grew across all 
 
 The 2025 daily pace was 188.7% above 2024, after a 27.9% decline in 2024 from 2023. The partial 2026 pace is not seasonally adjusted.
 
+### From raw rows to the analysis cohort
+
+Of 713,464 raw rows, 8,178 duplicate-flagged rows and 48,367 records outside the analysis window were excluded, leaving **656,919 records** for analysis. No records had missing or invalid dates. The figure shows each step.
+
+![Waterfall chart of raw arrest rows, exclusions, and final analysis cohort](analysis/figures/arrest_cleaning_flow.png)
+
+Counts: [cleaning-flow table](analysis/results/arrest_cleaning_flow.csv). To regenerate the table and figure after hydrating the published arrest CSV, run `PYTHONPATH=analysis python -m arrest_cleaning`.
+
 The following longer-window comparison provides criminality and geography context:
 
 | Measure | 2023–2024 | Jan 2025–Mar 10, 2026 |
@@ -69,6 +77,8 @@ With only 44–50 states, the models have limited precision. Approximate detecti
 ### Detention-population forecast
 
 A one-month-ahead forecast of the average daily detained population (ADP) did not beat the last-month baseline over the full published sample (mean absolute error 1,950.5 for last-month vs 2,023.8 for the best fitted model, damped-trend ETS). ETS did better only in 2025 onward, over 18 forecasts. Record-level ADP is 3.29% below ICE's published ADP on average, so the two series are reported separately. Details are in the [methods guide](docs/reproduction.md#portfolio-examples).
+
+An experimental record-level stock-and-flow backtest had lower probabilistic error than the last-month stock baseline (CRPS 2,322 vs 2,534), but higher mean absolute error (3,106 vs 2,534); its 80% and 95% intervals each covered only 10 of 14 months. It does not support an operational projection. See the [methods guide](docs/reproduction.md#record-level-stock-and-flow-experiment).
 
 ## Methods and limitations
 
