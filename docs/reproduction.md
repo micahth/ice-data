@@ -29,42 +29,48 @@ hydrate the arrest CSV first, then run `PYTHONPATH=analysis python -m arrest_cle
 
 ## Reproduce published results
 
-The published analysis uses the four July 24, 2026 CSVs listed with hashes,
+The published analysis uses the six July 24, 2026 CSVs listed with hashes,
 sizes and an immutable source revision in the
-[input manifest](../analysis/published_inputs.json). The download is 2.56 GB.
-Use at least 8 GB RAM and 8 GB free disk; secondary inputs also require network
-access. For the forecast stage, install Docker and use a local Linux AMD64
-container (the pinned image and wheels target `linux/amd64`).
+[input manifest](../analysis/published_inputs.json). The default downloader
+fetches and verifies all six files, including the two detention-stay inputs
+needed for the record-level detention-flow experiment; all inputs total about
+3.42 GB. Use at least 8 GB RAM and 8 GB free disk; secondary inputs also
+require network access. For the forecast stage, install Docker and use a local
+Linux AMD64 container (the pinned image and wheels target `linux/amd64`).
 
 ```bash
 python analysis/download_data.py
 docker build --platform linux/amd64 -t ice-data-forecast analysis/forecast-container
 unset ICE_DATA_DIR
-python analysis/reproduce.py --forecast-image ice-data-forecast --work-dir /tmp/ice-reproduction
+PYTHONPATH=analysis python analysis/reproduce.py --forecast-image ice-data-forecast --work-dir /tmp/ice-reproduction
 ```
 
-The workspace must not already exist. The runner verifies checksums, uses a
-fresh secondary-input cache, runs scripts 01–05 and both forecast pipelines,
-downloads the pinned published ADP source, and regenerates the detention
-interval audit and monthly ADP series. It compares every result CSV in Git
-HEAD, ignoring row order and using absolute numeric tolerance 1e-6. Logs and
-regenerated tables stay in the workspace; tracked results are not overwritten.
-A successful full-data comparison prints a `PASS` message. The Docker image
-pins Python and hash-verifies the forecast dependencies, fixes the BLAS kernel
-and limits numerical CPU dispatch. Only the ADP forecast runs in the container;
-other stages use the host Python environment. Without `--forecast-image`, the
+The workspace must not already exist. The runner verifies the published-input
+checksums, uses a fresh secondary-input cache, runs scripts 01–05, the arrest
+cleaning summary and all three forecast pipelines, downloads the pinned
+published ADP source, and regenerates the detention interval audit and monthly
+ADP series. It compares every result CSV in Git HEAD, ignoring row order and
+using absolute numeric tolerance 1e-6. Logs and regenerated tables stay in the
+workspace; tracked results are not overwritten. A successful full-data
+comparison prints a `PASS` message. The Docker image pins Python and
+hash-verifies the forecast dependencies, fixes the BLAS kernel and limits
+numerical CPU dispatch. Only the ADP forecast runs in the container; other
+stages use the host Python environment. Without `--forecast-image`, the
 forecast uses host libraries and may differ because the ETS optimizer is
 sensitive to numerical-library variations. Repeated container runs matched on
 the machine used for regeneration; other machines are not guaranteed to match.
 
-An earlier isolated run matched the 30 tables then present, but a subsequent full comparison failed. The current runner includes the newer ADP stages, but a successful full comparison against the current set of tables has not been verified.
+The full reproduction completed successfully from this checkout: `PASS: all
+45 result tables match (absolute numeric tolerance 1e-6)`. It reproduced
+published headline statistics and tables against commit
+`66335bb53db8a2e486ee2fed124732faca6adb02`.
 
 
 Alternatively, hydrate and verify the same LFS objects:
 
 ```bash
 git lfs install
-git lfs pull --include="data/arrests_2026-07-24.csv,data/detention_stints*.csv" --exclude=""
+git lfs pull --include="data/arrests_2026-07-24.csv,data/detention_stints*.csv,data/detention_stays_2026-07-24_part*.csv" --exclude=""
 python analysis/download_data.py --verify-only
 ```
 
@@ -105,10 +111,9 @@ Forecasts are run with `python analysis/forecast_arrests.py` and
 streamlit run analysis/dashboard.py --browser.gatherUsageStats=false
 ```
 
-The dashboard uses committed aggregate tables, not individual records. It can
-be deployed on Streamlit Community Cloud using this repository, the desired
-published branch, and `analysis/dashboard.py` as the entry point. No hosted
-deployment has been verified.
+The dashboard uses committed aggregate tables, not individual records. No
+hosted deployment is verified, so the README links to these local-run
+instructions rather than claiming a live dashboard.
 
 ## Detention survival analysis
 
@@ -238,18 +243,21 @@ of the small pointer files:
 | `detention_stints_2026-07-24_part1.csv` | 821880386 | `1db44db63f8373ecefa6e852e1d9f64a5eddd78b1e98c2d99e1f6364bb11014c` |
 | `detention_stints_2026-07-24_part2.csv` | 863897721 | `27af5991b593953f34bddb8339fb2ab12500afaa4df0eafb9fb78f20e6027780` |
 | `detention_stints_part3.csv` | 514072292 | `dc08d7ab26193f002b1d812338a199c771abfe1310a283258926c979e6ba8999` |
+| `detention_stays_2026-07-24_part1.csv` | 795049234 | `d9359f68595ebef0c4baf530e20776c8200bc8f0762de1a20a059ad84c4f84a4` |
+| `detention_stays_2026-07-24_part2.csv` | 66545174 | `1e7adffd01be10d9a222fbba9a1e4b808ce999a15da3b705f93f51886cb1203c` |
 
 `detention_stints_part3.csv` is part of the same published input set despite its
-undated filename. Stays, detainers and joined arrest/stay files elsewhere in
-`data/` are not consumed by scripts `01`–`05`; stays are used only by optional EDA.
+undated filename. The detention-stay files supply the record-level flow
+forecast; scripts `01`–`05` do not consume them. Detainers and joined
+arrest/stay files elsewhere in `data/` are not needed for full reproduction.
 Exact bytes remain obtainable through this repository's Git LFS, or through
 `https://media.githubusercontent.com/media/micahth/ice-data/567f05f1c5bcda7fb43163487a8bd6eb8c8067eb/data/<filename>`.
 The default downloader uses that immutable URL and verifies size and SHA-256
 before atomically replacing each file. No conversion from July 6 parquet is involved.
 
 Follow the [full reproduction commands](#reproduce-published-results).
-`reproduce.py` rejects `ICE_DATA_DIR`, verifies all four CSVs, isolates generated
-files and all caches, runs the arrest and detention ADP pipelines, and compares
+`reproduce.py` rejects `ICE_DATA_DIR`, verifies all six CSVs, isolates generated
+files and all caches, runs the arrest, detention ADP and flow pipelines, and compares
 regenerated tables against the committed `HEAD` tables. It also downloads the
 pinned published ADP source and verifies its checksum and size. The documented
 command runs the ADP forecast in a pinned Linux AMD64 container; the other

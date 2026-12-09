@@ -95,7 +95,7 @@ def main():
     data = Path(__file__).resolve().parent.parent / "data"
     if args.source == "published":
         if args.datasets:
-            parser.error("--datasets requires --source alternative; published reproduction needs all four CSVs")
+            parser.error("--datasets requires --source alternative; published reproduction needs all six CSVs")
         directory = args.output_dir or data
         if args.verify_only:
             verify_published(directory)

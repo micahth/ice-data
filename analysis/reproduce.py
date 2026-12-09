@@ -17,11 +17,13 @@ SCRIPTS = (
     "03_facility_changes.py",
     "04_arrest_locations.py",
     "05_arrest_regressions.py",
+    "arrest_cleaning.py",
     "forecast_arrests.py",
     "download_official_adp.py",
     "audit_detention_intervals.py",
     "07_monthly_adp.py",
     "forecast_adp.py",
+    "forecast_detention_flows.py",
 )
 
 

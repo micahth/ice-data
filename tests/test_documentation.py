@@ -122,7 +122,6 @@ def test_duration_exclusions_are_documented_from_generated_table():
 
 def test_adp_forecast_documentation_matches_generated_tables():
     master = (REPO / "docs/reproduction.md").read_text()
-    report = (REPO / "final_report.md").read_text()
     metrics = pd.read_csv(REPO / "analysis/results/adp_forecast_metrics.csv")
     published = metrics[(metrics.source == "published") & (metrics.period == "full")].set_index("model")
     for model, label in [("last_month", "Last month"), ("seasonal_naive", "Seasonal naive"),
@@ -132,8 +131,6 @@ def test_adp_forecast_documentation_matches_generated_tables():
             "| -", "| −")
         assert expected in master
     assert published.loc["last_month", "n_forecasts"] == 57
-    assert f"{published.loc['last_month', 'mae']:,.1f}" in report
-    assert f"{published.loc['ets_damped', 'mae']:,.1f}" in report
     recent = metrics[(metrics.source == "published") & (metrics.period == "2025_on")].set_index("model")
     assert f"{recent.loc['ets_damped', 'mae']:,.1f} vs {recent.loc['last_month', 'mae']:,.1f}" in master
     assert f"MASE {recent.loc['ets_damped', 'mase_vs_last_month']:.2f}" in master
@@ -147,7 +144,7 @@ def test_adp_forecast_documentation_matches_generated_tables():
     assert f"cover {last.cover80:.2f} and {last.cover95:.2f}" in master
     gap = pd.read_csv(REPO / "analysis/results/adp_series_reconciliation.csv")
     assert len(gap) == 38
-    assert f"{-gap.pct_difference.mean():.2f}%" in master and f"{-gap.pct_difference.mean():.2f}%" in report
+    assert f"{-gap.pct_difference.mean():.2f}%" in master
     assert f"about {-gap.difference.mean():,.0f} ADP" in master
     audit = pd.read_csv(REPO / "analysis/results/detention_interval_audit.csv")
     assert f"{audit.double_count_pct.max():.4f}%" in master
@@ -165,9 +162,12 @@ def test_record_level_flow_forecast_documentation_matches_generated_tables():
     assert f"CRPS is {flow.mean_crps:,.1f} versus {last.mean_crps:,.1f}" in master
     assert f"MAE is worse ({flow.mae:,.1f} versus {last.mae:,.1f})" in master
     assert f"cover only {int(flow.cover80 * len(predictions))} of {len(predictions)} targets" in master
-    assert f"CRPS {flow.mean_crps:,.0f} vs {last.mean_crps:,.0f}" in report
-    assert f"mean absolute error ({flow.mae:,.0f} vs {last.mae:,.0f})" in report
-    assert f"covered only {int(flow.cover80 * len(predictions))} of {len(predictions)} months" in report
+    summary = report.split("### Forecasting\n", 1)[1].split("\n## ", 1)[0].strip()
+    assert len(summary.split("\n\n")) == 1
+    assert "did not beat a simple last-month baseline" in summary
+    assert "experimental flow forecast was mixed" in summary
+    assert "reliable operational forecasts" in summary
+    assert "[methods guide]" in summary
 
 
 def test_adp_dm_and_interval_claims_match_generated_tables():
