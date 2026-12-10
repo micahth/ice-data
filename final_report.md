@@ -1,13 +1,15 @@
 # Recorded arrests nearly tripled from 2024 to 2025
 
+Micah Holmquist | Deportation Data Project CSV exports dated July 24, 2026
+
 ## So what?
 
 ICE arrest records nearly tripled from 2024 to 2025, and the detention population also grew. State comparisons found no clear link between arrest rates and crime or economic changes. Forecasts did not beat a simple estimate based on the previous month, so this report describes recent activity rather than reliably predicting what comes next.
 
-Micah Holmquist | Deportation Data Project CSV exports dated July 24, 2026
-
 **Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.**
 These are arrest records, not unique people or completed removals.
+
+**Why this data:** ICE arrest and detention records are public, large and messy, and they are often cited in debates about enforcement and its economic effects. This project tests what the records can and cannot support.
 
 ## Main findings
 
