@@ -43,6 +43,8 @@ The following longer-window comparison provides criminality and geography contex
 
 Daily arrest pace increased **153%**; monthly arrests peaked at **39,829 in December 2025**. The convicted-criminal share fell even as the daily count rose.
 
+The “pending charge” category identifies records with a criminal charge but no recorded conviction; it is not a measure of later case disposition. The newer cohort had less time elapsed before the July 24, 2026 data export, so unresolved cases are a possible explanation for part of the increase. The arrest data do not track later criminal-court outcomes, so this analysis cannot test or quantify that effect.
+
 The chart compares calendar months; March 2026 uses its 10 observed days.
 
 ![Monthly arrest pace by calendar month and year](analysis/figures/monthly_arrests_by_calendar_month.png)

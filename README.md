@@ -7,6 +7,8 @@
 3. **Convicted-criminal volume still grew.** Convicted-criminal records per day rose from 154.2 to 301.4.
 4. **No clear state-level economic or crime link.** State arrest rates showed no clear link to unemployment, GDP growth or crime in the primary 2025 tests; smaller effects can't be ruled out.
 
+The “pending charge” category means a recorded criminal charge without a recorded conviction; it is not a later case-disposition measure. Newer records had less elapsed time before the July 24, 2026 data export, but these data cannot show whether later case outcomes explain the higher share.
+
 ![Daily arrest pace by calendar month and year](analysis/figures/monthly_arrests_by_calendar_month.png)
 
 ## What I built and skills used
