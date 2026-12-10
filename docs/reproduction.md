@@ -210,6 +210,10 @@ The 2025 arrest reduced-control and full-control models both use 50 observations
 
 Same-year arrests can respond to local economic deterioration or crime changes; this specific reverse-causality mechanism is not eliminated by controlling for lagged outcomes.
 
+**Exploratory one-year exposure lag:** `05_arrest_regressions.py` writes `arrest_lag_regressions.csv`, comparing each state's arrest rate in year t−1 with outcomes in year t for 2023→2024 and 2024→2025. It matches actual calendar years, not the preceding available row. For each of four outcomes and each pair of years it fits a bivariate model and a model adjusting for the outcome level at the end of t−1 (log real GDP per capita for GDP, unemployment rate for unemployment, and crime rate for crime). Each is a separate state cross-section with HC3 standard errors and residual-df t intervals. The table reports 16 exposure coefficients with Benjamini–Hochberg q-values across all 16 exploratory tests, separate from the existing same-year primary and sensitivity families. Confidence intervals are pointwise, not multiplicity-adjusted.
+
+The reported change from t−1 to t overlaps the exposure year rather than measuring an entirely subsequent period. The lagged outcome control can itself have been affected by exposure, and omitted factors, earlier trends and enforcement targeting can still confound the association. Arrest location may differ from residence or workplace, and crime coverage is incomplete. Neither nonsignificance nor this lag establishes no effect or resolves reverse causality. Outcome data end in 2025, so the 2025 surge cannot be evaluated against a full 2026 outcome year.
+
 ## Sources and frozen retrieval
 
 | Input | Publisher and coverage | Retrieval/processing |
@@ -280,7 +284,7 @@ Use the [reproduction commands](#reproduce-published-results): run scripts `01`�
 | `02_geo_regressions.py` | `state_year_panel`, `correlations`, `regressions` |
 | `03_facility_changes.py` | `facility_changes` (observed codes/activity, not ownership) |
 | `04_arrest_locations.py` | `arrests_by_state/aor/landmark`, `arrest_summary`, `arrest_criminality`, `monthly_arrests` |
-| `05_arrest_regressions.py` | `arrest_rate_panel`, `arrest_correlations`, `arrest_regressions`, `arrest_mde` |
+| `05_arrest_regressions.py` | `arrest_rate_panel`, `arrest_correlations`, `arrest_regressions`, `arrest_mde`, `arrest_lag_regressions` |
 | `download_official_adp.py` | Pinned `data/ice_published_adp_monthly.csv`, `published_adp_revisions` |
 | `audit_detention_intervals.py` | `detention_interval_audit` |
 | `07_monthly_adp.py` | `monthly_adp_records`, `adp_series_reconciliation` |

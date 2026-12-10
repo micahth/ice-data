@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 import statsmodels.formula.api as smf
 
+from arrest_lag import lagged_arrest_regressions
 from regression_common import (
     CONTROL_COLUMNS, coefficient, fit, primary_bh, republican_vote_share, require_control_coverage,
 )
@@ -114,3 +115,38 @@ def test_only_four_primary_tests_receive_bh_q_values():
     assert result.loc[~exposure, "q_bh_all_exposure"].isna().all()
     with pytest.raises(ValueError, match="exactly four"):
         primary_bh(primary.iloc[:3], "arr_rate10")
+
+
+def test_lagged_arrest_models_use_previous_calendar_year_and_adjust_all_tests():
+    from statsmodels.stats.multitest import multipletests
+
+    data = panel([2023, 2024, 2025])
+    rng = np.random.default_rng(42)
+    data["arr_rate10"] = rng.uniform(0, 20, len(data))
+    for column in ["d_gdp", "d_unemp", "d_violent", "d_property",
+                   "lag_gdp_pc", "lag_unemp", "lag_violent", "lag_property"]:
+        data[column] = rng.normal(size=len(data))
+    # A missing 2024 row must not cause 2023 exposure to be used in 2025.
+    data = data.loc[~((data.state == "S00") & (data.year == 2024))]
+    result = lagged_arrest_regressions(data.sample(frac=1, random_state=4))
+    assert len(result) == 16
+    assert (result.exposure_year == result.outcome_year - 1).all()
+    np.testing.assert_allclose(result.q_bh, multipletests(result.p, method="fdr_bh")[1])
+
+    prior = data.loc[data.year == 2024, ["state", "arr_rate10"]]
+    current = data.loc[data.year == 2025].merge(prior, on="state", suffixes=("", "_prior"))
+    expected = smf.ols("d_gdp ~ arr_rate10_prior + lag_gdp_pc", data=current).fit(
+        cov_type="HC3", use_t=True)
+    row = result.loc[(result.outcome_year == 2025) & (result.outcome == "Real GDP growth (%)")
+                     & (result.spec == "Lagged outcome")].iloc[0]
+    assert row.n == 49
+    assert row.cov_type == "HC3"
+    assert row.coef == pytest.approx(expected.params["arr_rate10_prior"])
+    assert row.se == pytest.approx(expected.bse["arr_rate10_prior"])
+    assert row.p == pytest.approx(expected.pvalues["arr_rate10_prior"])
+
+
+def test_lagged_arrest_models_reject_duplicate_state_years():
+    data = panel([2023, 2024, 2025])
+    with pytest.raises(ValueError, match="unique state-year"):
+        lagged_arrest_regressions(pd.concat([data, data.iloc[:1]]))

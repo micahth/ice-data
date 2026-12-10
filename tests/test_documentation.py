@@ -48,6 +48,16 @@ def test_report_headline_and_intervals_match_generated_tables():
         assert f"{value:.2f}" in methods
 
 
+def test_lagged_arrest_report_matches_generated_table():
+    report = (REPO / "final_report.md").read_text()
+    results = pd.read_csv(REPO / "analysis/results/arrest_lag_regressions.csv")
+    selected = results[(results.outcome_year == 2025) & (results.spec == "Lagged outcome")]
+    assert len(selected) == 4
+    for row in selected.itertuples():
+        value = f"{row.coef:.3f} [{row.ci_low:.3f}, {row.ci_high:.3f}]".replace("-", "−")
+        assert value in report
+
+
 def test_annual_headline_matches_monthly_series():
     monthly = pd.read_csv(REPO / "analysis/results/monthly_arrests.csv")
     annual = monthly.assign(year=monthly.month.str[:4]).groupby("year")[["arrests", "days_observed"]].sum()
