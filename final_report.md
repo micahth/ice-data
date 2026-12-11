@@ -1,19 +1,19 @@
-# Recorded arrests nearly tripled from 2024 to 2025
+# Recorded Arrests Nearly Tripled from 2024 to 2025
 
 Micah Holmquist | Deportation Data Project CSV exports dated July 24, 2026
 
 ## So what?
 
-ICE arrest records nearly tripled from 2024 to 2025, and the detention population also grew. State comparisons found no clear link between arrest rates and crime or economic changes. Forecasts did not beat a simple estimate based on the previous month, so this report describes recent activity rather than reliably predicting what comes next.
+ICE arrest records nearly tripled from 2024 to 2025, and the detention population also grew. Comparisons across states, however, found no clear link between arrest rates and changes in crime or economic conditions. Nor did forecasts beat a simple estimate based on the previous month, so this report describes recent activity rather than reliably predicting what comes next.
 
 **Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.**
-These are arrest records, not unique people or completed removals.
+It is worth stressing that these are arrest records, not unique people or completed removals.
 
-**Why this data:** ICE arrest and detention records are public, large and messy, and they are often cited in debates about enforcement and its economic effects. This project tests what the records can and cannot support.
+**Why this data:** ICE arrest and detention records are public, large and messy, and they are frequently cited in debates about enforcement and its economic effects. This project attempts to determine what these records can, and cannot, support.
 
-## Main findings
+## Main Findings
 
-Arrest activity rose sharply in 2025, and detention populations grew across all regions. The analysis did not find a clear state-level association between arrest rates and economic or crime outcomes. These descriptive comparisons do not establish cause and effect.
+Arrest activity rose sharply in 2025, and detention populations grew in every region. The analysis did not, however, find a clear state-level association between arrest rates and either economic or crime outcomes. These comparisons are descriptive and do not establish cause and effect.
 
 | Calendar period | Arrest records | Observed days | Records per day |
 |---|---:|---:|---:|
@@ -22,17 +22,17 @@ Arrest activity rose sharply in 2025, and detention populations grew across all 
 | 2025 | 317,032 | 365 | 868.6 |
 | 2026 through March 10 (partial) | 77,558 | 69 | 1,124.0 |
 
-The 2025 daily pace was 188.7% above 2024, after a 27.9% decline in 2024 from 2023. The partial 2026 pace is not seasonally adjusted.
+Measured by daily pace, arrests in 2025 were 188.7% above 2024. This followed a 27.9% decline in 2024 from 2023. The pace for the partial 2026 period is not seasonally adjusted and should be read with that in mind.
 
-### From raw rows to the analysis cohort
+### From Raw Rows to the Analysis Cohort
 
-Of 713,464 raw rows, 8,178 duplicate-flagged rows and 48,367 records outside the analysis window were excluded, leaving **656,919 records** for analysis. No records had missing or invalid dates. The figure shows each step.
+The published data contain 713,464 raw rows. Of these, 8,178 rows flagged as duplicates and 48,367 records falling outside the analysis window were excluded, which leaves **656,919 records** for analysis. No records had missing or invalid dates. The figure below shows each step.
 
 ![Waterfall chart of raw arrest rows, exclusions, and final analysis cohort](analysis/figures/arrest_cleaning_flow.png)
 
-Counts: [cleaning-flow table](analysis/results/arrest_cleaning_flow.csv). To regenerate the table and figure after hydrating the published arrest CSV, run `PYTHONPATH=analysis python -m arrest_cleaning`.
+The underlying counts are in the [cleaning-flow table](analysis/results/arrest_cleaning_flow.csv). To regenerate the table and figure after hydrating the published arrest CSV, run `PYTHONPATH=analysis python -m arrest_cleaning`.
 
-The following longer-window comparison provides criminality and geography context:
+The following comparison, which uses longer windows, provides context on criminality and geography:
 
 | Measure | 2023–2024 | Jan 2025–Mar 10, 2026 |
 |---|---:|---:|
@@ -43,35 +43,35 @@ The following longer-window comparison provides criminality and geography contex
 | Convicted-criminal share of arrest records | 43.0% | 33.1% |
 | Pending-charge share of arrest records | 17.4% | 29.0% |
 
-Daily arrest pace increased **153%**; monthly arrests peaked at **39,829 in December 2025**. The convicted-criminal share fell even as the daily count rose.
+Measured per day, the arrest pace increased **153%**, and monthly arrests peaked at **39,829 in December 2025**. Notably, the convicted-criminal share of arrest records fell even as the daily count rose.
 
-The “pending charge” category identifies records with a criminal charge but no recorded conviction; it is not a measure of later case disposition. The newer cohort had less time elapsed before the July 24, 2026 data export, so unresolved cases are a possible explanation for part of the increase. The arrest data do not track later criminal-court outcomes, so this analysis cannot test or quantify that effect.
+The “pending charge” category identifies records that have a criminal charge but no recorded conviction. It is not a measure of how those cases were later resolved. Because the newer cohort had less time elapsed before the July 24, 2026 data export, unresolved cases are a possible explanation for part of the increase in this category. But the arrest data do not track later criminal-court outcomes, so this analysis cannot test or quantify that effect.
 
-The chart compares calendar months; March 2026 uses its 10 observed days.
+The chart below compares calendar months. March 2026 uses only its 10 observed days.
 
 ![Monthly arrest pace by calendar month and year](analysis/figures/monthly_arrests_by_calendar_month.png)
 
-National detention average daily population (ADP) increased from **33.6k to 55.1k**, comparing 2023–2024 with January 2025–March 11, 2026. Facility ADP per resident rose in every region; rural facilities held about 78.4 detainees per 100,000 local residents versus 10.9 in metropolitan counties. This measures where people are held, not local residents' likelihood of detention.
+Comparing 2023–2024 with January 2025–March 11, 2026, the national detention average daily population (ADP) increased from **33.6k to 55.1k**. Facility ADP per resident rose in every region. Rural facilities held roughly 78.4 detainees per 100,000 local residents, compared to 10.9 in metropolitan counties. This is to say that the measure reflects where people are held, not how likely local residents are to be detained.
 
-### Detention-censoring sensitivity
+### Detention-Censoring Sensitivity
 
-The increase in national ADP remains positive under three treatments of records with unknown ends, but ranges from **34.0% to 66.5%**; the primary estimate is **64.0%**. The partial 2026 estimate is especially sensitive. These are assumption checks, not confidence bounds, and do not test geographic or model estimates. See the [full sensitivity table and rules](docs/reproduction.md#detention-censoring-sensitivity).
+Some detention records have unknown end dates. Under three different treatments of these records, the increase in national ADP remains positive, but it ranges from **34.0% to 66.5%**, with the primary estimate being **64.0%**. The partial 2026 estimate is especially sensitive to these choices. These are checks on assumptions, not confidence bounds, and they do not test the geographic or model estimates. See the [full sensitivity table and rules](docs/reproduction.md#detention-censoring-sensitivity).
 
-## Where apprehensions occurred
+## Where Apprehensions Occurred
 
 ![Share of arrest records by state and ICE Area of Responsibility](analysis/figures/fig7_arrest_geography.png)
 
-Recorded apprehensions are concentrated but became somewhat less concentrated in Texas. By state, Texas's share fell from 27.3% to 25.7% while Florida rose from 7.4% to 10.1% and Georgia from 2.2% to 3.7%; the ten largest states account for 65.8% of newer-period records. By ICE Area of Responsibility, Miami (10.2%), New Orleans (7.9%) and Dallas (7.6%) lead, with Atlanta and Washington gaining the most share. Landmark-level records are far more dispersed (6,393 distinct labels; top ten = 22.3%), and many are generic "general area" entries, so they reflect reporting convention as much as place. Full tables: `arrests_by_state.csv`, `arrests_by_aor.csv` and `arrests_by_landmark.csv` in `analysis/results/`.
+Recorded apprehensions are geographically concentrated, although they became somewhat less concentrated in Texas. By state, Texas's share fell from 27.3% to 25.7%, while Florida's rose from 7.4% to 10.1% and Georgia's from 2.2% to 3.7%. The ten largest states account for 65.8% of records in the newer period. By ICE Area of Responsibility, Miami (10.2%), New Orleans (7.9%) and Dallas (7.6%) lead, with Atlanta and Washington gaining the most share. Records at the landmark level are far more dispersed -there are 6,393 distinct labels, and the top ten account for 22.3%- and many are generic "general area" entries. As such, they reflect reporting convention as much as they reflect place. The full tables are `arrests_by_state.csv`, `arrests_by_aor.csv` and `arrests_by_landmark.csv` in `analysis/results/`.
 
-This uses apprehension location rather than detention-facility location, which reflects bed capacity and transfers. Neither measures where people live or work.
+This section uses the location of apprehension rather than the location of the detention facility, since the latter reflects bed capacity and transfers. Neither measures where people live or work.
 
-## State-level associations and uncertainty
+## State-Level Associations and Uncertainty
 
-**State arrest rates showed no clear link to unemployment, GDP growth or crime in the primary 2025 tests.** The data cannot rule out smaller effects, or meaningful effects on crime, and these associations do not establish cause and effect.
+**In the primary 2025 tests, state arrest rates showed no clear link to unemployment, GDP growth or crime.** That said, the data cannot rule out smaller effects, or meaningful effects on crime, and these associations do not establish cause and effect.
 
-Across the four primary arrest-rate tests, none met the significance threshold after adjustment for multiple tests. A broader check across all 64 arrest exposure coefficients also found none; its smallest adjusted value was .59. The primary tests were selected after earlier results were inspected and are exploratory. See the [coefficient chart](analysis/figures/fig6_arrest_coefficients.png) and [research design](docs/reproduction.md#research-design-and-uncertainty).
+Across the four primary arrest-rate tests, none met the significance threshold after adjusting for multiple tests. A broader check across all 64 arrest exposure coefficients also found none that did, with the smallest adjusted value being .59. It should be noted that the primary tests were selected after earlier results had been inspected and are therefore exploratory. See the [coefficient chart](analysis/figures/fig6_arrest_coefficients.png) and the [research design](docs/reproduction.md#research-design-and-uncertainty).
 
-The table shows 2025 estimates per additional 10 arrests per 100,000 residents. Ranges are pointwise 95% confidence intervals, not multiplicity-adjusted intervals; they include both positive and negative associations. Full controls are a sensitivity check, not a preferred model for this small sample.
+The table shows 2025 estimates per additional 10 arrests per 100,000 residents. The ranges are pointwise 95% confidence intervals, not intervals adjusted for multiple tests, and they include both positive and negative associations. The full-controls models are a sensitivity check rather than a preferred model for a sample this small.
 
 | Outcome | Lagged outcome only: estimate [95% CI], n | Full controls: estimate [95% CI], n |
 |---|---|---|
@@ -80,16 +80,16 @@ The table shows 2025 estimates per additional 10 arrests per 100,000 residents. 
 | Violent crime rate change (%) | −0.444 [−1.051, 0.164], 45 | 0.123 [−0.703, 0.948], 45 |
 | Property crime rate change (%) | −0.151 [−0.573, 0.270], 44 | −0.016 [−0.773, 0.741], 44 |
 
-With only 44–50 states, the models have limited precision. Approximate detection limits and the corrected control-data coverage are detailed in the [methods guide](docs/reproduction.md#research-design-and-uncertainty).
+With only 44–50 states, the models have limited precision. Approximate detection limits and the corrected coverage of the control data are detailed in the [methods guide](docs/reproduction.md#research-design-and-uncertainty).
 
 ### Forecasting
 
-The arrest forecast and primary published detention forecast did not beat a simple last-month baseline over their full evaluation periods. A few shorter detention subsets showed isolated model gains, but the experimental flow forecast was mixed and its intervals missed too often. These short backtests are not reliable operational forecasts; see the [methods guide](docs/reproduction.md#portfolio-examples) for details.
+The arrest forecast and the primary published detention forecast did not beat a simple last-month baseline over their full evaluation periods. A few shorter detention subsets showed isolated gains for the model, but the experimental flow forecast was mixed and its intervals missed too often. These short backtests are not reliable operational forecasts. Details are in the [methods guide](docs/reproduction.md#portfolio-examples).
 
-## Methods and limitations
+## Methods and Limitations
 
-Arrests are records, not people or removals; apprehension locations are not necessarily residences or workplaces. The 2025 split is a calendar-year comparison, not an intervention-date design. Detention estimates depend on assumptions about missing book-outs, and the analysis does not report release rates.
+Arrests are records, not people or removals, and apprehension locations are not necessarily residences or workplaces. The 2025 split is a calendar-year comparison, not a design built around the date of an intervention. Detention estimates depend on assumptions about missing book-outs, and the analysis does not report release rates.
 
-The state models are descriptive: small samples, incomplete crime coverage, confounding and possible reverse causality limit interpretation. Detailed definitions, uncertainty and reproduction instructions are in the [methods guide](docs/reproduction.md).
+The state models are descriptive. Small samples, incomplete crime coverage, confounding and possible reverse causality all limit how they can be interpreted. Detailed definitions, uncertainty and reproduction instructions are in the [methods guide](docs/reproduction.md).
 
-**Conclusion:** the enforcement increase is well supported descriptively. This dataset does not establish a reliable state-level economic or crime association, and cannot confirm or refute the causal economic effects of deportation.
+**Conclusion:** The increase in enforcement is well supported descriptively. But this dataset does not establish a reliable state-level association with economic or crime outcomes, and it can neither confirm nor refute the causal economic effects of deportation.
