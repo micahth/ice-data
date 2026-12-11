@@ -20,6 +20,19 @@ def test_all_50_states_have_every_control_in_every_year():
         assert election[state] == pytest.approx(expected, abs=0.1)
 
 
+def test_lagged_arrest_results_reproduce_from_committed_panels():
+    from arrest_lag import lagged_arrest_regressions
+
+    panel = pd.read_csv(RESULTS / "state_year_panel.csv")
+    arrests = pd.read_csv(RESULTS / "arrest_rate_panel.csv")
+    panel = panel.merge(arrests[["state", "year", "arrests"]], on=["state", "year"],
+                        validate="one_to_one")
+    panel["arr_rate10"] = panel.arrests / panel["pop"] * 1e4
+    expected = lagged_arrest_regressions(panel).round(5)
+    actual = pd.read_csv(RESULTS / "arrest_lag_regressions.csv")
+    pd.testing.assert_frame_equal(actual, expected, check_dtype=False, atol=1e-8, rtol=0)
+
+
 @pytest.mark.parametrize("name", ["arrest_regressions", "regressions"])
 def test_primary_family_is_four_2025_lagged_outcome_coefficients(name):
     from statsmodels.stats.multitest import multipletests

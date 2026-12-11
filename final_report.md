@@ -82,6 +82,19 @@ The table shows 2025 estimates per additional 10 arrests per 100,000 residents. 
 
 With only 44–50 states, the models have limited precision. Approximate detection limits and the corrected coverage of the control data are detailed in the [methods guide](docs/reproduction.md#research-design-and-uncertainty).
 
+### One-year-lagged arrest rates
+
+As an exploratory comparison, 2024 arrest rates were related to 2025 outcomes, adjusting for the 2024 outcome level. Estimates per 10 arrests per 100,000 residents are:
+
+| 2025 outcome | Estimate [95% CI] | States |
+|---|---:|---:|
+| Real GDP growth (percentage points) | 0.056 [−0.034, 0.146] | 50 |
+| Unemployment change (percentage points) | −0.011 [−0.064, 0.042] | 50 |
+| Violent crime rate change (%) | −0.601 [−1.830, 0.628] | 45 |
+| Property crime rate change (%) | −0.181 [−0.951, 0.589] | 44 |
+
+These intervals are wide enough to include associations in either direction. A separate 2023→2024 comparison is also inconclusive. The annual outcome changes overlap the exposure year, and lagging does not eliminate confounding or reverse causality. Complete 2026 outcomes are unavailable, so this does **not** test delayed effects of the 2025 arrest surge.
+
 ### Forecasting
 
 The arrest forecast and the primary published detention forecast did not beat a simple last-month baseline over their full evaluation periods. A few shorter detention subsets showed isolated gains for the model, but the experimental flow forecast was mixed and its intervals missed too often. These short backtests are not reliable operational forecasts. Details are in the [methods guide](docs/reproduction.md#portfolio-examples).

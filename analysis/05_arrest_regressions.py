@@ -22,6 +22,7 @@ from statsmodels.stats.multitest import multipletests
 from geo_common import RESULTS, STATE_ABBR
 # Shared arrest loading and cleaning (same as script 04).
 from arrest_common import clean_arrests, load_arrests
+from arrest_lag import lagged_arrest_regressions
 # Shared regression pieces: control formula, coefficient extraction, model fitting,
 # BH correction on the primary family, and a check that every state has its controls.
 from regression_common import CONTROLS, coefficient, fit, primary_bh, require_control_coverage
@@ -67,6 +68,8 @@ def main():
     # Save the arrest-rate columns for the report.
     panel.round(4)[["state", "year", "era", "region", "arrests", "arr_rate", "d_arr_rate"]].to_csv(
         os.path.join(RESULTS, "arrest_rate_panel.csv"), index=False)
+    lagged_arrest_regressions(panel).round(5).to_csv(
+        os.path.join(RESULTS, "arrest_lag_regressions.csv"), index=False)
     print("panel", panel.shape, "| states:", panel.state.nunique())
     # Quick check of yearly averages for the main variables.
     print(panel.groupby("year")[["arr_rate", "d_gdp", "d_unemp", "d_violent", "d_property"]].mean().round(2))
