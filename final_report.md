@@ -2,9 +2,9 @@
 
 Micah Holmquist | Deportation Data Project CSV exports dated July 24, 2026
 
-## So What?
+## So what?
 
-The number of ICE arrest records nearly tripled from 2024 to 2025, and the population held in detention grew as well. Comparisons across states, however, found no clear link between arrest rates and changes in crime or economic conditions. Nor did the forecasting models perform better than a simple estimate based on the previous month. For this reason, this report should be read as a description of recent activity rather than as a reliable prediction of what will come next.
+ICE arrest records nearly tripled from 2024 to 2025, and the detention population also grew. Comparisons across states, however, found no clear link between arrest rates and changes in crime or economic conditions. Nor did forecasts beat a simple estimate based on the previous month, so this report describes recent activity rather than reliably predicting what comes next.
 
 **Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.**
 It is worth stressing that these are arrest records, not unique people or completed removals.
@@ -69,7 +69,7 @@ This section uses the location of apprehension rather than the location of the d
 
 **In the primary 2025 tests, state arrest rates showed no clear link to unemployment, GDP growth or crime.** That said, the data cannot rule out smaller effects, or meaningful effects on crime, and these associations do not establish cause and effect.
 
-Amongst the four primary arrest-rate tests, none met the significance threshold after adjusting for multiple tests. A broader check across all 64 arrest exposure coefficients also found none that did, with the smallest adjusted value being .59. It should be noted that the primary tests were selected after earlier results had been inspected and are therefore exploratory. See the [coefficient chart](analysis/figures/fig6_arrest_coefficients.png) and the [research design](docs/reproduction.md#research-design-and-uncertainty).
+Across the four primary arrest-rate tests, none met the significance threshold after adjusting for multiple tests. A broader check across all 64 arrest exposure coefficients also found none that did, with the smallest adjusted value being .59. It should be noted that the primary tests were selected after earlier results had been inspected and are therefore exploratory. See the [coefficient chart](analysis/figures/fig6_arrest_coefficients.png) and the [research design](docs/reproduction.md#research-design-and-uncertainty).
 
 The table shows 2025 estimates per additional 10 arrests per 100,000 residents. The ranges are pointwise 95% confidence intervals, not intervals adjusted for multiple tests, and they include both positive and negative associations. The full-controls models are a sensitivity check rather than a preferred model for a sample this small.
 
@@ -84,7 +84,7 @@ With only 44–50 states, the models have limited precision. Approximate detecti
 
 ### Forecasting
 
-Over their full evaluation periods, neither the arrest forecast nor the primary published detention forecast beat a simple baseline based on the previous month. A few shorter detention subsets showed isolated gains for the model, but the experimental flow forecast produced mixed results and its intervals missed too often. These short backtests are not reliable operational forecasts. Details are in the [methods guide](docs/reproduction.md#portfolio-examples).
+The arrest forecast and the primary published detention forecast did not beat a simple last-month baseline over their full evaluation periods. A few shorter detention subsets showed isolated gains for the model, but the experimental flow forecast was mixed and its intervals missed too often. These short backtests are not reliable operational forecasts. Details are in the [methods guide](docs/reproduction.md#portfolio-examples).
 
 ## Methods and Limitations
 
