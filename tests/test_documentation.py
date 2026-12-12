@@ -88,6 +88,23 @@ def test_headline_consistently_leads_with_annual_arrest_comparison():
         assert any(value in text[:600] for value in expected), path
 
 
+def test_readme_start_here_points_to_review_targets():
+    readme = (REPO / "README.md").read_text()
+    start = readme.split("## Start here\n", 1)[1].split("\n## ", 1)[0]
+    assert len([line for line in start.splitlines() if line.startswith("- ")]) == 3
+    assert "[`analysis/04_arrest_locations.py`](analysis/04_arrest_locations.py)" in start
+    assert "[Monthly arrest pace by calendar month](analysis/figures/monthly_arrests_by_calendar_month.png)" in start
+    assert "[`tests/test_documentation.py`](tests/test_documentation.py)" in start
+
+
+def test_reproduction_starts_with_fresh_clone_command():
+    methods = (REPO / "docs/reproduction.md").read_text()
+    assert methods.split("# Methods and reproduction\n", 1)[1].lstrip().startswith(
+        "From a fresh clone, run `make reproduce`"
+    )
+    assert "reproduce:" in (REPO / "Makefile").read_text()
+
+
 def test_facility_counts_are_supported_by_activity_table():
     changes = pd.read_csv(REPO / "analysis/results/facility_changes.csv")
     first_observed = changes.loc[(changes.pre_stints == 0) & (changes.post_stints >= 25)]

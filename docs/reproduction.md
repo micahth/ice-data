@@ -1,5 +1,11 @@
 # Methods and reproduction
 
+From a fresh clone, run `make reproduce` to download and verify the published
+inputs, build the forecast container, and reproduce the committed result tables.
+This needs network access, Docker, about 8 GB of free disk, and at least 8 GB
+RAM; the six raw inputs total about 3.42 GB. Set `WORK_DIR=/path/to/new/folder`
+to choose a different reproduction workspace.
+
 Start with [setup](#setup) and [reproduction](#reproduce-published-results).
 For details, see [cohorts](#cohorts-and-denominators),
 [research design](#research-design-and-uncertainty),
@@ -37,6 +43,12 @@ needed for the record-level detention-flow experiment; all inputs total about
 3.42 GB. Use at least 8 GB RAM and 8 GB free disk; secondary inputs also
 require network access. For the forecast stage, install Docker and use a local
 Linux AMD64 container (the pinned image and wheels target `linux/amd64`).
+
+```bash
+make reproduce
+```
+
+The equivalent commands are:
 
 ```bash
 python analysis/download_data.py
