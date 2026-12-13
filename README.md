@@ -1,5 +1,9 @@
 # ICE Arrests and Detention, 2023–2026
 
+**[Open the live dashboard →](https://micahth-ice-data.streamlit.app)** Explore arrest records by state or ICE area, period and measure. No install needed.
+
+[![Dashboard screenshot: share of 2025–26 ICE arrest records by state, led by Texas](docs/dashboard.png)](https://micahth-ice-data.streamlit.app)
+
 ## The Five Biggest Findings
 
 1. **Arrests nearly tripled.** Recorded arrests rose from 110,108 in 2024 to 317,032 in 2025, and the daily pace rose from 300.8 to 868.6.
@@ -20,4 +24,4 @@ Detention stays also changed shape. Half still ended within about four weeks. Bu
 
 This is a reproducible analysis of ICE arrest and detention records that runs from data cleaning through trend analysis, statistical modeling and forecasting, to published reports and figures. The skills used include Python, pandas, statsmodels, time-series forecasting, data visualization, automated testing and GitHub Actions.
 
-**Explore:** [Run the dashboard locally](docs/reproduction.md#dashboard) · [Report](final_report.md) · [Methods](docs/methods.md) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)
+**Explore:** [Live dashboard](https://micahth-ice-data.streamlit.app) ([run locally](docs/reproduction.md#dashboard)) · [Report](final_report.md) · [Methods](docs/methods.md) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)

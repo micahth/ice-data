@@ -119,7 +119,7 @@ Forecasts are run with `python analysis/forecast_arrests.py` and
 streamlit run analysis/dashboard.py --browser.gatherUsageStats=false
 ```
 
-The dashboard reads committed aggregate tables; no individual records are needed.
+The dashboard reads committed aggregate tables; no individual records are needed. A hosted copy runs at <https://micahth-ice-data.streamlit.app> (Streamlit Community Cloud, Python 3.11, dependencies in `analysis/requirements.txt`).
 
 ## Design rationale
 
