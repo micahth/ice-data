@@ -1,0 +1,6 @@
+# Dependencies for the hosted dashboard only (Streamlit Community Cloud reads
+# this file because it sits next to dashboard.py). The full analysis uses the
+# repository-root requirements.txt. Deploy with Python 3.11 to match CI.
+pandas==2.2.3
+numpy==1.26.4
+streamlit==1.51.0

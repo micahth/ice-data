@@ -1,4 +1,4 @@
-"""Local, aggregate-only stakeholder view: streamlit run analysis/dashboard.py."""
+"""Aggregate-only stakeholder view: streamlit run analysis/dashboard.py (also hosted on Streamlit Community Cloud)."""
 from pathlib import Path
 
 import pandas as pd
@@ -39,7 +39,7 @@ def main():
     st.metric("Average records per day", f"{view['Arrest records'].sum() / days:,.1f}")
     metric = st.selectbox("Chart measure", ["Share (%)", "Records per day", "Arrest records"])
     top_n = st.slider("Locations shown", min_value=5, max_value=min(30, len(view)), value=10)
-    st.bar_chart(view.head(top_n).set_index("Location")[[metric]], horizontal=True)
+    st.bar_chart(view.head(top_n).set_index("Location")[[metric]], horizontal=True, sort=f"-{metric}")
     st.caption("Shares use all locations, including Unknown; the chart shows only the selected top locations.")
     st.dataframe(view, hide_index=True)
     st.download_button("Download all locations", view.to_csv(index=False), f"arrests_{location}_{era}.csv", "text/csv")
