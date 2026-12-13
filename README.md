@@ -15,4 +15,4 @@ The “pending charge” category refers to records with a recorded criminal cha
 
 This is a reproducible analysis of ICE arrest and detention records that runs from data cleaning through trend analysis, statistical modeling and forecasting, to published reports and figures. The skills used include Python, pandas, statsmodels, time-series forecasting, data visualization, automated testing and GitHub Actions.
 
-**Explore:** [Run the dashboard locally](docs/reproduction.md#dashboard) · [Report](final_report.md) · [Methods and reproduction](docs/reproduction.md) · [Design decisions](docs/reproduction.md#design-rationale) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)
+**Explore:** [Live dashboard](https://ice-data-xjpqbwegsjhgxbpmbh3kch.streamlit.app/) · [Report](final_report.md) · [Methods and reproduction](docs/reproduction.md) · [Design decisions](docs/reproduction.md#design-rationale) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)
