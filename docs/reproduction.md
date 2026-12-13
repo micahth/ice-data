@@ -1,11 +1,15 @@
-# Methods and reproduction
+# Methods reference and reproduction
+
+This is the full reference. For a one-page overview, read
+[Methods in brief](methods.md) first.
 
 Start with [setup](#setup) and [reproduction](#reproduce-published-results).
 For details, see [cohorts](#cohorts-and-denominators),
 [research design](#research-design-and-uncertainty),
+[monthly state panel](#monthly-state-panel),
 [sources](#sources-and-frozen-retrieval), [forecasts](#portfolio-examples),
 [facility activity](#recorded-facility-activity-changes), and
-[survival analysis](#exploratory-detention-stay-survival-analysis).
+[stay length](#detention-stay-length).
 
 ## Setup 
 
@@ -63,7 +67,10 @@ the machine used for regeneration; other machines are not guaranteed to match.
 The full reproduction completed successfully from this checkout: `PASS: all
 45 result tables match (absolute numeric tolerance 1e-6)`. It reproduced
 published headline statistics and tables against commit
-`66335bb53db8a2e486ee2fed124732faca6adb02`.
+`66335bb53db8a2e486ee2fed124732faca6adb02`. The two monthly-panel tables
+(`state_month_panel`, `state_month_regressions`) were added later and were
+generated from the hydrated arrest CSV and the committed `state_year_panel` and
+`arrest_mde` tables; they have not yet been through a full runner pass.
 
 
 Alternatively, hydrate and verify the same LFS objects:
@@ -83,6 +90,7 @@ python analysis/02_geo_regressions.py
 python analysis/03_facility_changes.py
 python analysis/04_arrest_locations.py
 python analysis/05_arrest_regressions.py
+python analysis/state_month_panel.py
 python analysis/forecast_arrests.py
 python analysis/download_official_adp.py
 python analysis/audit_detention_intervals.py
@@ -115,11 +123,6 @@ The dashboard uses committed aggregate tables, not individual records. No
 hosted deployment is verified, so the README links to these local-run
 instructions rather than claiming a live dashboard.
 
-## Detention survival analysis
-
-See [survival analysis](#exploratory-detention-stay-survival-analysis) for the cohort, censoring rule, model,
-diagnostics, and command. This is separate from the published results.
-
 ## Design rationale
 
 - **Uncertainty:** Single-year state regressions use HC3 because
@@ -130,8 +133,8 @@ diagnostics, and command. This is separate from the published results.
   for stints booked in from 2025 onward, because older open records may be
   incomplete. Censoring or excluding all open records tests sensitivity to
   that choice; neither alternative is necessarily correct or a confidence
-  bound. The [survival analysis](#exploratory-detention-stay-survival-analysis)
-  uses a different cohort and censoring rule.
+  bound. The [stay-length analysis](#detention-stay-length)
+  uses stays rather than facility stints.
 - **Forecast baseline:** Expanding-window backtests compare models with the
   last observed month so that extra complexity must improve on a simple,
   available prediction. The fitted models did not beat that baseline over the
@@ -214,6 +217,58 @@ Same-year arrests can respond to local economic deterioration or crime changes; 
 
 The reported change from t−1 to t overlaps the exposure year rather than measuring an entirely subsequent period. The lagged outcome control can itself have been affected by exposure, and omitted factors, earlier trends and enforcement targeting can still confound the association. Arrest location may differ from residence or workplace, and crime coverage is incomplete. Neither nonsignificance nor this lag establishes no effect or resolves reverse causality. Outcome data end in 2025, so the 2025 surge cannot be evaluated against a full 2026 outcome year.
 
+## Monthly state panel
+
+The annual models have one 2025 observation per state, so their intervals are
+wide. `state_month_panel.py` uses the same arrest records at monthly resolution:
+50 states by 38 months, January 2023 through February 2026, for 1,900
+state-months. March 2026 is excluded because only 10 days are observed.
+
+**Model.** For each outcome, `y[s,m] = b × arrests per 100k[s,m−1] + state effect + month effect + error`,
+fit by OLS with standard errors clustered by state (49 degrees of freedom for
+intervals). State effects remove every stable difference between states, so `b`
+comes only from within-state changes over time. Month effects remove national
+shocks and seasonality. The primary specification uses the previous month's
+arrest rate so that the outcome month does not overlap the exposure month.
+Two sensitivity specifications use same-month arrests, and previous-month
+arrests plus a separate linear trend for each state.
+
+**Variables.** Arrests per 100,000 residents per month use the same deduplicated
+cohort and state mapping as `05`, with 2025 population reused for 2026.
+Unemployment is the seasonally adjusted monthly state rate from the same LAUS
+sources as the annual models; October 2025 is missing from the source, so the
+unemployment panel has 36 lagged months. Crime is 100 × log of the monthly
+violent or property rate per 100,000 people in each state's RTCI agency sample,
+so coefficients read approximately as percent changes. The same five or six
+states without RTCI coverage drop out. GDP is not modeled because the pinned
+BEA source is annual.
+
+**Scaling.** Effects are reported for the median state's rise in mean monthly
+arrest rate from 2024 to 2025: 3.38 arrests per 100,000 residents per month.
+Detection limits use `(t(.975, 49) + z(.80)) × clustered SE`, the same
+approximation as `arrest_mde.csv`. To compare designs on equal terms, the
+table also scales each limit to the annual models' 25th-to-75th-percentile
+contrast, converted to a monthly rate (54.2 per 100k per year = 4.52 per month).
+
+| Outcome | Effect at typical rise [95% CI] | State-months | Detectable at typical rise | Detectable at annual contrast | Annual model |
+|---|---|---:|---:|---:|---:|
+| Unemployment rate (pp) | 0.012 [−0.024, 0.049] | 1,800 | 0.05 | 0.07 | 0.14 |
+| Violent crime rate (%) | −2.3 [−5.1, 0.5] | 1,665 | 3.9 | 5.2 | 4.66 |
+| Property crime rate (%) | −0.9 [−2.3, 0.5] | 1,628 | 2.0 | 2.6 | 3.23 |
+
+The panel halves the unemployment detection limit but does not improve the
+crime limits, because month-to-month crime in a state sample is noisy and fixed
+effects discard the between-state variation the annual models use. Adding state
+trends narrows the violent-crime interval (−1.4 [−3.2, 0.4]) without changing
+the conclusion. All results are in `results/state_month_regressions.csv`;
+the panel itself is `results/state_month_panel.csv`.
+
+The panel does not identify causal effects. States where arrests rose faster in
+a given month may have differed in other ways that also moved unemployment or
+crime that month, and enforcement can respond to local conditions. Clustering by
+state allows for serial correlation within states but not for correlation
+between neighboring states.
+
 ## Sources and frozen retrieval
 
 | Input | Publisher and coverage | Retrieval/processing |
@@ -285,6 +340,7 @@ Use the [reproduction commands](#reproduce-published-results): run scripts `01`�
 | `03_facility_changes.py` | `facility_changes` (observed codes/activity, not ownership) |
 | `04_arrest_locations.py` | `arrests_by_state/aor/landmark`, `arrest_summary`, `arrest_criminality`, `monthly_arrests` |
 | `05_arrest_regressions.py` | `arrest_rate_panel`, `arrest_correlations`, `arrest_regressions`, `arrest_mde`, `arrest_lag_regressions` |
+| `state_month_panel.py` | `state_month_panel`, `state_month_regressions` (run after `05`, which writes the detection-limit contrast it reuses) |
 | `download_official_adp.py` | Pinned `data/ice_published_adp_monthly.csv`, `published_adp_revisions` |
 | `audit_detention_intervals.py` | `detention_interval_audit` |
 | `07_monthly_adp.py` | `monthly_adp_records`, `adp_series_reconciliation` |
@@ -298,6 +354,8 @@ All tables live in `results/` as ordinary Git CSVs. `pytest` checks synthetic co
 **SQL:** `04_arrest_locations.py --engine duckdb --output-dir /tmp/ice-sql-results` is an alternative implementation of the six arrest descriptive tables. [`sql/clean_arrests.sql`](../analysis/sql/clean_arrests.sql) handles duplicate flags, date parsing, the half-open cohort window and location normalization; [`sql/arrest_locations.sql`](../analysis/sql/arrest_locations.sql) uses conditional aggregation, a window denominator and zero-safe rate comparisons. The runner also aggregates criminality, era totals and a complete monthly calendar (including zero-record months). It reads the same original CSV or explicitly selected parquet, without sending records to an external service. Tests compare SQL to pandas on synthetic duplicate/date/location cases. Output ordering among tied locations may differ; counts, rates and shares must agree. No speed claim is made without a benchmark.
 
 **Interactive view:** `streamlit run analysis/dashboard.py --browser.gatherUsageStats=false` from the repository root reads only committed state/AOR aggregates. Users select observation window, measure and top-location count, inspect the full table and download a CSV. Shares always use all records, not just displayed locations. Different window lengths, unknown locations and residence/record distinctions are explicit. Tests exercise both periods and both geographic levels without raw inputs.
+
+![Forecast error relative to the last-month forecast](../analysis/figures/forecast_scorecard.png)
 
 **Forecasting:** `python analysis/forecast_arrests.py` compares last-month, seasonal-naive (12-month lag) and log-AR(1) predictions. The initial training period is January 2023–December 2024 (24 complete months). Each of the 14 targets from January 2025–February 2026 is predicted from an expanding history ending the previous month; there is no shuffled split, future normalization, tuning or fitting on test targets. Partial March 2026 is excluded even from fitting the final March full-month projection. `arrest_forecast_backtest.csv` records the origin, training size, actual, prediction and signed error for every model/target; `arrest_forecast_metrics.csv` reports MAE/RMSE; `arrest_forecast_projection.csv` holds the next-month projections.
 
@@ -398,67 +456,80 @@ The extract identifies **111 codes first observed after the comparison date** an
 
 `operator_class` comes from name/code/type heuristics in `geo_common.py`, not an ICE ownership field or independently verified contract history. No ownership changes, reopenings, named contractor events or public-news claims are inferred from these activity counts. The table retains recorded facility names; alias matches to names used in news coverage have not been established.
 
-## Exploratory detention-stay survival analysis
+## Detention stay length
 
-This exploratory analysis describes recorded stay durations for system and
-capacity planning, not individual risk scoring. A stay can span facility
-transfers, and a recorded book-out is not necessarily a release into the
-community. It is separate from the published results and their reproduction
-runner.
+`survival.py` estimates how long recorded detention stays last, using
+Kaplan–Meier curves by the calendar period in which the stay began. A stay can
+span facility transfers, and a recorded book-out is not necessarily a release
+into the community. Stays, not people, are the unit.
+
+![Share of detention stays still open, by admission period](../analysis/figures/stay_survival_by_period.png)
 
 ### Results
 
-The July 24, 2026 files contain 1,087,417 stay records. The incident cohort
-includes 449,997 stays beginning January 1, 2025 through March 11, 2026;
-390,244 had a recorded book-out before March 12, and 59,753 had no recorded
-end. The remaining 637,420 records were outside the cohort. Stays, not people,
-are the unit of analysis.
+The cohort has 1,001,682 stays beginning January 1, 2023 through March 11, 2026.
 
-Kaplan–Meier estimates the proportion remaining in a recorded stay as 47.5% at
-30 days, 18.3% at 90 days and 7.3% at 180 days. These estimates assume
-non-informative censoring; incomplete records or changing data coverage can
-violate that assumption. Greenwood standard errors do not adjust for repeat
-stays by the same person.
+| Admitted in | Stays | Median days [95% CI] | Still open at 30 days | at 60 days | at 90 days |
+|---|---:|---:|---:|---:|---:|
+| 2023 | 274,138 | 27.8 [27.7, 27.9] | 46.9% | 22.7% | 12.6% |
+| 2024 | 277,547 | 28.7 [28.5, 28.8] | 48.3% | 23.5% | 14.2% |
+| 2025 | 370,158 | 28.1 [28.0, 28.2] | 48.2% | 28.7% | 18.7% |
+| 2026 to Mar 11 | 79,839 | 23.9 [23.6, 24.2] | 43.9% | 24.1% | — |
 
-The exploratory Cox model associates a 30-day later admission with a book-out
-hazard ratio of 1.017 (95% person-clustered interval 1.017–1.018). This is
-descriptive, not causal, and **should not be interpreted as a constant effect**:
-the proportional-hazards diagnostic rejected equal admission-date slopes
-across follow-up windows (Wald chi-square 173.6, 2 degrees of freedom,
-p < .001). Estimated hazard ratios were 1.019 for days 0–30, 1.010 for days
-30–90 and 1.032 after day 90. Longer follow-up is available only for earlier
-admissions, so these comparisons can also reflect changes in data completeness.
+**The typical stay did not change.** Half of stays ended within about four
+weeks in every full year, and the share still open at 30 days was the same in
+2024 and 2025 (48.3% and 48.2%).
 
-As a sensitivity check, treating all 59,753 missing ends as book-outs at the
-cutoff, rather than censored observations, changed the overall hazard ratio to
-1.073. This is a deliberately extreme assumption, not observed book-outs, a
-confidence bound, or evidence that those people left then. The difference
-shows that the estimate depends on how missing ends are handled.
+**Longer stays became more common.** Compared with 2024, the share of 2025 stays
+still open at 60 days was 5.2 percentage points higher [5.0, 5.4], and at 90
+days 4.5 points higher [4.3, 4.6]. Put another way, about one in seven 2024
+stays lasted three months, against nearly one in five in 2025. Over the first
+60 days, 2025 stays averaged 0.7 more days in custody [0.6, 0.8] (restricted
+mean 31.2 versus 30.5 days).
 
-Aggregate outputs are in [analysis/survival_results](../analysis/survival_results/):
-cohort counts, Kaplan–Meier summaries, Cox coefficients, interval-specific
-slopes, the proportional-hazards test and censoring sensitivity. Extremely
-small p-values can underflow to zero in CSV output; `log10_p_value` preserves
-their magnitude.
+**Early 2026 is hard to read.** 2026 admissions had a shorter median (23.9 days),
+but 42% were still open at the cutoff and none can be followed past about 70 days.
 
-### Cohort and methods
+Intervals are pointwise 95% Greenwood intervals (log-log scale for single
+estimates, normal for differences). They treat stays as independent, so repeat
+stays by the same person make them somewhat too narrow; with 270,000 or more
+stays a period, the intervals are narrow either way, and the size of the
+differences is what matters. Differences between periods treat the periods as
+independent samples.
+
+**Missing ends.** 2023 and 2024 stays have no censoring because the 2,220 open
+records from before 2025 are excluded, the same rule as primary ADP. If every
+2025 open record is instead treated as an exit at the cutoff, an extreme
+assumption, 17.6% of 2025 stays are still open at 90 days, still 3.4 points above
+2024. Shares at 30 and 60 days do not change, because every 2025 open record has
+at least 70 days of follow-up. For 2026 the same assumption cuts the median to
+14.5 days, which is why the 2026 curve should not be read as a trend.
+
+**Why not a Cox model.** An earlier version reported a Cox hazard ratio of 1.017
+per 30 days of admission date. With 450,000 stays its p-value was about
+10<sup>−334</sup>, but that reflected sample size rather than a meaningful
+effect, and the proportional-hazards test rejected a constant ratio. Comparing
+curves and reporting differences in days and percentage points describes the
+same data without assuming a shape for the hazard.
+
+Outputs are in [analysis/survival_results](../analysis/survival_results/):
+`cohort_counts.csv`, `period_summary.csv` (medians, shares at 30, 60 and 90
+days with intervals, and 60-day restricted means), `period_differences.csv`
+(each period against 2024), `kaplan_meier_by_period.csv` (curves on a daily
+grid, which `06_figures.py` plots) and `censoring_sensitivity.csv`.
+
+### Cohort rules
 
 Records with missing stay identifiers, invalid starts, invalid or pre-admission
 ends, or missing person identifiers are excluded and counted. Repeated stay
 IDs with identical person and date fields are deduplicated; conflicting fields
-stop the analysis. Recorded book-outs before March 12 are events; missing or
-later book-outs are administratively censored at the start of March 12. Missing
-book-outs are assumed to remain under observation until cutoff, not proved to
-be ongoing detentions. Older starts are excluded because of uncertainty in
-open records. This is a different estimand and rule from stint-level ADP.
+stop the analysis. Recorded book-outs before March 12 are exits; missing or
+later book-outs are censored at the start of March 12. Open records that began
+before 2025 are excluded, as in primary ADP, because an open record from 2023
+is more likely a missing book-out than a stay lasting years. This is a
+different unit from the stint-level ADP and duration summaries.
 
-The Cox model uses admission date per 30 days since January 1, 2025 as its sole
-covariate, Efron ties, and person-clustered sandwich standard errors. The
-proportional-hazards diagnostic fits separate slopes over 0–30, 30–90 and over
-90 days, then tests slope equality using a person-clustered joint Wald test.
-These diagnostic windows were not preregistered.
-
-### Reproduce survival analysis
+### Reproduce stay length
 
 Hydrate the two July 24 stay files with Git LFS. They are separate from the four
 checksum-verified published-pipeline inputs:
@@ -466,13 +537,13 @@ checksum-verified published-pipeline inputs:
 ```bash
 git lfs pull --include="data/detention_stays_2026-07-24_part*.csv" --exclude=""
 unset ICE_DATA_DIR
-python analysis/survival.py --output-dir /tmp/ice-survival
+python analysis/survival.py --output-dir analysis/survival_results
+python analysis/06_figures.py
 ```
 
 The files used here are pinned at repository revision
 `567f05f1c5bcda7fb43163487a8bd6eb8c8067eb`. Their LFS SHA-256 hashes are
 `d9359f68595ebef0c4baf530e20776c8200bc8f0762de1a20a059ad84c4f84a4` (part 1)
 and `1e7adffd01be10d9a222fbba9a1e4b808ce999a15da3b705f93f51886cb1203c`
-(part 2). The output also includes the full event-time Kaplan–Meier curve.
-An alternative parquet source can be selected with `ICE_DATA_DIR`, but it is
-a different data vintage and will not reproduce these numbers.
+(part 2). An alternative parquet source can be selected with `ICE_DATA_DIR`,
+but it is a different data vintage and will not reproduce these numbers.
