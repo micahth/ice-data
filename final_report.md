@@ -4,7 +4,7 @@ Micah Holmquist | Deportation Data Project CSV exports dated July 24, 2026
 
 ## So what?
 
-ICE arrest records nearly tripled from 2024 to 2025, and the detention population grew. States where arrests rose more showed no clear change in crime or unemployment. No forecasting model beat simply repeating last month's value, so this report describes recent activity rather than predicting what comes next.
+ICE arrest records nearly tripled from 2024 to 2025, and the detention population grew as well. States where arrests rose more did not see any clear change in crime or unemployment. And no forecasting model beat simply repeating last month's value, so this report describes recent activity rather than predicting what comes next.
 
 **Recorded arrests nearly tripled, from 110,108 in 2024 to 317,032 in 2025.**
 It is worth stressing that these are arrest records, not unique people or completed removals.
@@ -59,11 +59,11 @@ Some detention records have unknown end dates. Under three different treatments 
 
 ## Forecasting
 
-The simplest forecast, that next month will equal this month, was as good as anything I built. The arrest forecast and the primary published detention forecast did not beat a simple last-month baseline over their full evaluation periods. The closest model, damped-trend ETS, had 4% more error than last month's value over 57 months of detention data, and the only model with less error did so on 14 months, too few to tell from luck. The experimental flow forecast was mixed and its intervals missed too often. Every test predicted each month using only earlier months. These short backtests are not reliable operational forecasts, but the result is informative: month-to-month persistence accounts for most of how these series move, and the models found little else. Details are in the [methods guide](docs/methods.md).
+The simplest possible forecast, that next month will look like this month, did at least as well as anything I built. The arrest forecast and the primary published detention forecast did not beat a simple last-month baseline over their full evaluation periods. The closest model, damped-trend ETS, had roughly 4% more error than last month's value over 57 months of detention data. The one model that did have less error managed it over only 14 months, which is too few to tell apart from luck. The experimental flow forecast was mixed, and its intervals missed too often. In every case, each month was predicted using only the months before it. These short backtests are not reliable operational forecasts. That said, the result is worth something on its own: month-to-month persistence accounts for most of how these series move, and the models found little else to add. Details are in the [methods guide](docs/methods.md).
 
 ![Forecast error of each model relative to repeating last month's value](analysis/figures/forecast_scorecard.png)
 
-The backtest below shows why. The last-month forecast trails the actual series by a month, and the models do the same.
+The backtest below shows why. The last-month forecast trails the actual series by a month -it can't do anything else- and the models, for all their extra machinery, mostly do the same.
 
 ![Monthly detention population with one-month-ahead backtest forecasts](analysis/figures/monthly_adp_forecast.png)
 
@@ -71,11 +71,11 @@ The backtest below shows why. The last-month forecast trails the actual series b
 
 ![Share of detention stays still open, by year the stay began](analysis/figures/stay_survival_by_period.png)
 
-**The typical stay didn't change.** Half of detention stays ended within about four weeks in 2023, 2024 and 2025. The median was 27.8 days for stays that began in 2023, 28.7 days in 2024 and 28.1 days in 2025.
+**The typical stay did not change.** In 2023, 2024 and 2025 alike, half of detention stays ended within about four weeks. The median was 27.8 days for stays that began in 2023, 28.7 days in 2024 and 28.1 days in 2025.
 
-**Longer stays became more common.** Of stays that began in 2025, 18.7% were still open after 90 days, against 14.2% in 2024, a difference of 4.5 percentage points [4.3, 4.6]. At 60 days the gap was 5.2 points. That is roughly one in seven stays lasting three months in 2024, and nearly one in five in 2025. Counting every unrecorded end as an exit at the cutoff, an extreme assumption, still leaves 2025 at 17.6%.
+**Longer stays became more common.** Of stays that began in 2025, 18.7% were still open after 90 days, compared with 14.2% in 2024, a difference of 4.5 percentage points [4.3, 4.6]. At 60 days the gap was 5.2 points. To put it another way, roughly one in seven stays lasted three months in 2024, compared with nearly one in five in 2025. Even counting every unrecorded end as an exit at the cutoff, which is an extreme assumption, leaves 2025 at 17.6%.
 
-Stays that began in early 2026 look shorter, but 42% were still open at the cutoff, so that comparison isn't reliable yet. A stay can include facility transfers, and a recorded book-out is not necessarily a release. [Rules and full results](docs/reproduction.md#detention-stay-length).
+Stays that began in early 2026 appear to be shorter. But 42% were still open at the cutoff, so that comparison is not reliable, at least not yet. It is also worth noting that a stay can include facility transfers and that a recorded book-out is not necessarily a release. [Rules and full results](docs/reproduction.md#detention-stay-length).
 
 ## Where Apprehensions Occurred
 
@@ -100,13 +100,13 @@ The table shows 2025 estimates per additional 10 arrests per 100,000 residents. 
 | Violent crime rate change (%) | −0.444 [−1.051, 0.164], 45 | 0.123 [−0.703, 0.948], 45 |
 | Property crime rate change (%) | −0.151 [−0.573, 0.270], 44 | −0.016 [−0.773, 0.741], 44 |
 
-With only 44–50 states, these models have limited precision. The monthly panel below uses more of the data.
+With only 44–50 states, these models have limited precision. The monthly panel below attempts to make more use of the data.
 
 ### Monthly state panel
 
-To get more than one observation per state, I built a panel of 50 states by month from January 2023 through February 2026, 1,900 state-months in all. State fixed effects compare each state with itself over time, and month fixed effects remove national swings and seasonality. GDP is left out because the state GDP source is annual.
+To get more than one observation per state, I built a panel of the 50 states by month, from January 2023 through February 2026, for 1,900 state-months in all. State fixed effects compare each state with itself over time, while month fixed effects remove national swings and seasonality. GDP is left out because the state GDP source is only annual.
 
-Each estimate is the change in the outcome that goes with the median state's rise in arrests from 2024 to 2025 (3.38 more arrests per 100,000 residents per month), using the previous month's arrests. Intervals are 95% and clustered by state.
+Each estimate is the change in the outcome associated with the median state's rise in arrests from 2024 to 2025 (3.38 more arrests per 100,000 residents per month), using the previous month's arrests. Intervals are 95% and clustered by state.
 
 | Outcome | Change at typical rise [95% CI] | State-months | Smallest change the design can reliably detect |
 |---|---|---:|---:|
@@ -114,7 +114,7 @@ Each estimate is the change in the outcome that goes with the median state's ris
 | Violent crime rate (%) | −2.3 [−5.1, 0.5] | 1,665 | 3.9 |
 | Property crime rate (%) | −0.9 [−2.3, 0.5] | 1,628 | 2.0 |
 
-For unemployment, the panel does what the annual models couldn't. On the same arrest contrast, it can detect a change half the size (0.07 points against 0.14), and its interval rules out an increase larger than about 0.05 points for a typical state. For crime there is little gain, because monthly crime counts are noisy: the property-crime limit falls from 3.2% to 2.6%, and the violent-crime limit gets slightly worse, 5.2% against 4.7%. These are still associations: states where arrests rose faster in a given month may differ in other ways that move these outcomes too.
+For unemployment, the panel does what the annual models could not. On the same arrest contrast, it can detect a change half the size (0.07 points against 0.14), and its interval rules out an increase larger than roughly 0.05 points for a typical state. For crime, there is little gain because monthly crime counts are noisy. The property-crime limit falls from 3.2% to 2.6%, while the violent-crime limit actually gets slightly worse, 5.2% against 4.7%. And these are still associations. States where arrests rose faster in a given month may differ in other ways that also move these outcomes.
 
 ### One-year-lagged arrest rates
 
@@ -133,6 +133,6 @@ These intervals are wide enough to include associations in either direction. A s
 
 Arrests are records, not people or removals, and apprehension locations are not necessarily residences or workplaces. The 2025 split is a calendar-year comparison, not a design built around the date of an intervention. Detention estimates depend on assumptions about missing book-outs, and the analysis does not report release rates.
 
-The state models are descriptive. Incomplete crime coverage, confounding and possible reverse causality limit how they can be read, and the annual models have small samples. The [methods summary](docs/methods.md) covers definitions and limits on one page and links to the full reference.
+The state models are descriptive. Incomplete crime coverage, confounding and possible reverse causality all limit how they can be interpreted, and the annual models have small samples. The [methods summary](docs/methods.md) covers definitions and limitations on one page and links to the full reference.
 
 **Conclusion:** The increase in enforcement is well supported descriptively. But this dataset does not establish a reliable state-level association with economic or crime outcomes, and it can neither confirm nor refute the causal economic effects of deportation.

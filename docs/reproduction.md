@@ -1,6 +1,6 @@
 # Methods reference and reproduction
 
-This is the full reference. For a one-page overview, read
+This is the full reference. For a one-page overview, it is best to read
 [Methods in brief](methods.md) first.
 
 Start with [setup](#setup) and [reproduction](#reproduce-published-results).
@@ -219,10 +219,11 @@ The reported change from t−1 to t overlaps the exposure year rather than measu
 
 ## Monthly state panel
 
-The annual models have one 2025 observation per state, so their intervals are
-wide. `state_month_panel.py` uses the same arrest records at monthly resolution:
-50 states by 38 months, January 2023 through February 2026, for 1,900
-state-months. March 2026 is excluded because only 10 days are observed.
+The annual models have one 2025 observation per state, and so their intervals
+are wide. `state_month_panel.py` uses the same arrest records at monthly
+resolution: 50 states by 38 months, January 2023 through February 2026, for
+1,900 state-months. March 2026 is excluded because only 10 of its days are
+observed.
 
 **Model.** For each outcome, `y[s,m] = b × arrests per 100k[s,m−1] + state effect + month effect + error`,
 fit by OLS with standard errors clustered by state (49 degrees of freedom for
@@ -256,18 +257,18 @@ contrast, converted to a monthly rate (54.2 per 100k per year = 4.52 per month).
 | Violent crime rate (%) | −2.3 [−5.1, 0.5] | 1,665 | 3.9 | 5.2 | 4.66 |
 | Property crime rate (%) | −0.9 [−2.3, 0.5] | 1,628 | 2.0 | 2.6 | 3.23 |
 
-The panel halves the unemployment detection limit but does not improve the
-crime limits, because month-to-month crime in a state sample is noisy and fixed
-effects discard the between-state variation the annual models use. Adding state
-trends narrows the violent-crime interval (−1.4 [−3.2, 0.4]) without changing
-the conclusion. All results are in `results/state_month_regressions.csv`;
+The panel halves the unemployment detection limit. But it does not improve the
+crime limits, at least not meaningfully, because month-to-month crime in a state
+sample is noisy and the fixed effects throw out the between-state variation that
+the annual models rely on. Adding state trends narrows the violent-crime interval
+(−1.4 [−3.2, 0.4]) without changing the conclusion. All results are in `results/state_month_regressions.csv`;
 the panel itself is `results/state_month_panel.csv`.
 
 The panel does not identify causal effects. States where arrests rose faster in
 a given month may have differed in other ways that also moved unemployment or
-crime that month, and enforcement can respond to local conditions. Clustering by
-state allows for serial correlation within states but not for correlation
-between neighboring states.
+crime that month, and enforcement may well respond to local conditions rather
+than the other way around. Similarly, clustering by state allows for serial
+correlation within states, but not for correlation between neighboring states.
 
 ## Sources and frozen retrieval
 
@@ -476,25 +477,26 @@ The cohort has 1,001,682 stays beginning January 1, 2023 through March 11, 2026.
 | 2025 | 370,158 | 28.1 [28.0, 28.2] | 48.2% | 28.7% | 18.7% |
 | 2026 to Mar 11 | 79,839 | 23.9 [23.6, 24.2] | 43.9% | 24.1% | — |
 
-**The typical stay did not change.** Half of stays ended within about four
-weeks in every full year, and the share still open at 30 days was the same in
-2024 and 2025 (48.3% and 48.2%).
+**The typical stay did not change.** In every full year, half of stays ended
+within about four weeks, and the share still open at 30 days was essentially
+the same in 2024 and 2025 (48.3% and 48.2%).
 
 **Longer stays became more common.** Compared with 2024, the share of 2025 stays
 still open at 60 days was 5.2 percentage points higher [5.0, 5.4], and at 90
-days 4.5 points higher [4.3, 4.6]. Put another way, about one in seven 2024
-stays lasted three months, against nearly one in five in 2025. Over the first
+days 4.5 points higher [4.3, 4.6]. To put it another way, roughly one in seven
+2024 stays lasted three months, compared with nearly one in five in 2025. Over the first
 60 days, 2025 stays averaged 0.7 more days in custody [0.6, 0.8] (restricted
 mean 31.2 versus 30.5 days).
 
-**Early 2026 is hard to read.** 2026 admissions had a shorter median (23.9 days),
-but 42% were still open at the cutoff and none can be followed past about 70 days.
+**Early 2026 is hard to read.** 2026 admissions had a shorter median (23.9 days).
+But 42% were still open at the cutoff, and none can be followed past roughly 70
+days.
 
 Intervals are pointwise 95% Greenwood intervals (log-log scale for single
 estimates, normal for differences). They treat stays as independent, so repeat
-stays by the same person make them somewhat too narrow; with 270,000 or more
-stays a period, the intervals are narrow either way, and the size of the
-differences is what matters. Differences between periods treat the periods as
+stays by the same person make them somewhat too narrow. That said, with 270,000
+or more stays per period, the intervals are narrow either way, and it is the
+size of the differences that matters. Differences between periods treat the periods as
 independent samples.
 
 **Missing ends.** 2023 and 2024 stays have no censoring because the 2,220 open
@@ -505,12 +507,12 @@ assumption, 17.6% of 2025 stays are still open at 90 days, still 3.4 points abov
 at least 70 days of follow-up. For 2026 the same assumption cuts the median to
 14.5 days, which is why the 2026 curve should not be read as a trend.
 
-**Why not a Cox model.** An earlier version reported a Cox hazard ratio of 1.017
-per 30 days of admission date. With 450,000 stays its p-value was about
-10<sup>−334</sup>, but that reflected sample size rather than a meaningful
-effect, and the proportional-hazards test rejected a constant ratio. Comparing
-curves and reporting differences in days and percentage points describes the
-same data without assuming a shape for the hazard.
+**Why not a Cox model?** An earlier version reported a Cox hazard ratio of 1.017
+per 30 days of admission date. With 450,000 stays, its p-value was roughly
+10<sup>−334</sup>. But that reflected the sample size rather than a meaningful
+effect, and the proportional-hazards test rejected a constant ratio in any case.
+Comparing curves and reporting differences in days and percentage points
+describes the same data without assuming a shape for the hazard.
 
 Outputs are in [analysis/survival_results](../analysis/survival_results/):
 `cohort_counts.csv`, `period_summary.csv` (medians, shares at 30, 60 and 90
