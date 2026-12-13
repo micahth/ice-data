@@ -119,9 +119,7 @@ Forecasts are run with `python analysis/forecast_arrests.py` and
 streamlit run analysis/dashboard.py --browser.gatherUsageStats=false
 ```
 
-The dashboard uses committed aggregate tables, not individual records. No
-hosted deployment is verified, so the README links to these local-run
-instructions rather than claiming a live dashboard.
+The dashboard reads committed aggregate tables; no individual records are needed.
 
 ## Design rationale
 
