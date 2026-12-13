@@ -5,8 +5,10 @@ from matplotlib.ticker import StrMethodFormatter
 import pandas as pd
 
 OLD_COLOR, NEW_COLOR = "#476a89", "#bc5a36"
-YEAR_STYLES = [("#476a89", "-"), ("#2a7f62", "-"),
-               ("#bc5a36", "-"), ("#824fa0", "--")]
+# Checked for color-vision-deficiency separation; the partial year is also dashed.
+YEAR_STYLES = [("#257de0", "-"), ("#00b894", "-"),
+               ("#f47230", "-"), ("#6a4ce2", "--")]
+NOTE_COLOR = "#555555"
 
 
 def set_style():
@@ -107,5 +109,108 @@ def plot_monthly_adp_forecast(published, records, predictions, path):
              "Project. Shading: 2020-03 to 2021-12 and 2025 onward. Series differ in level and are not combined.",
              fontsize=7.5, color="#555555")
     fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+
+def plot_stay_survival(curves, path, horizon=180, compare=("2024", "2025"), compare_day=90):
+    """Share of detention stays still open, by admission period."""
+    set_style()
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    periods = list(dict.fromkeys(curves.period))
+    colors = {}
+    for index, period in enumerate(periods):
+        color, style = YEAR_STYLES[index % len(YEAR_STYLES)]
+        colors[period] = color
+        curve = curves.loc[(curves.period == period) & (curves.day <= horizon)]
+        ax.plot(curve.day, 100 * curve.survival, color=color, linestyle=style, linewidth=2, label=period)
+    for offset, period in zip((-24, 10), compare):
+        value = 100 * curves.loc[(curves.period == period) & (curves.day == compare_day), "survival"].iloc[0]
+        ax.plot(compare_day, value, "o", markersize=7, color=colors[period], markeredgecolor="white", zorder=4)
+        ax.annotate(f"{period}: {value:.1f}%", (compare_day, value), xytext=(8, offset),
+                    textcoords="offset points", fontsize=9, color="#191919")
+    ax.axvline(compare_day, color="#999999", linewidth=0.8, alpha=0.6, zorder=0)
+    ax.set(xlim=(0, horizon), ylim=(0, 100), xlabel="Days since stay began", ylabel="Stays still open (%)")
+    ax.set_xticks([0, 30, 60, 90, 120, 150, 180])
+    ax.set_title("Half of stays end within four weeks; more 2025 stays ran past two months", loc="left")
+    ax.legend(title="Admitted in", frameon=False, loc="upper right")
+    fig.text(0.01, 0.01, "Kaplan-Meier estimates. Stays open on March 11, 2026 are censored; 2026 admissions have "
+             "about 70 days of follow-up at most.\n95% intervals are narrower than the lines. Source: Deportation Data "
+             "Project stay records, July 24, 2026 export.", fontsize=7.5, color=NOTE_COLOR)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+
+
+MODEL_LABELS = {
+    "log_ar1": "Log-AR(1)", "log_ar1_seasonal": "Log-AR(1) + month effects", "ets_damped": "Damped-trend ETS",
+    "log_ar1_arrests": "Log-AR(1) + arrests", "seasonal_naive_drift": "Same month last year + drift",
+    "seasonal_naive": "Same month last year", "seasonal_flow_bootstrap": "Entries/exits flow model",
+}
+
+
+def forecast_scorecard(arrest_metrics, adp_metrics, flow_metrics, min_forecasts=8):
+    """Each model's full-sample MAE as a percentage of the last-month forecast's MAE."""
+    blocks = [("Monthly arrests", arrest_metrics.set_index("model").mae)]
+    for source, label in [("published", "Published detention population"),
+                          ("records", "Record-level detention population")]:
+        rows = adp_metrics.loc[(adp_metrics.source == source) & (adp_metrics.period == "full")
+                               & (adp_metrics.n_forecasts >= min_forecasts)]
+        blocks.append((label, rows.set_index("model").mae))
+    stock = flow_metrics.loc[flow_metrics.target == "stock_end"].set_index("method").mae
+    blocks.append(("Month-end detained people", stock.rename(
+        {"last_month_stock": "last_month", "seasonal_naive_stock": "seasonal_naive"})))
+    rows = []
+    for exercise, mae in blocks:
+        baseline = mae.get("last_month")
+        if baseline is None:
+            raise ValueError(f"{exercise} has no last-month baseline")
+        for model, value in mae.drop("last_month", errors="ignore").items():
+            rows.append({"exercise": exercise, "model": MODEL_LABELS.get(model, model),
+                         "pct_of_last_month": 100 * value / baseline})
+    table = pd.DataFrame(rows)
+    order = list(dict.fromkeys(table.exercise))
+    table["exercise"] = pd.Categorical(table.exercise, order, ordered=True)
+    return table.sort_values(["exercise", "pct_of_last_month"]).reset_index(drop=True)
+
+
+def plot_forecast_scorecard(table, path, clip=180):
+    set_style()
+    fig, ax = plt.subplots(figsize=(9, 0.3 * len(table) + 2.4))
+    y, ticks, labels, y_position = [], [], [], 0
+    for exercise, group in table.groupby("exercise", observed=True, sort=False):
+        ax.text(-0.02, y_position, exercise, transform=ax.get_yaxis_transform(), ha="right", va="center",
+                fontweight="bold", fontsize=9)
+        y_position -= 1
+        for _, row in group.iterrows():
+            y.append(y_position)
+            ticks.append(y_position)
+            labels.append(row.model)
+            y_position -= 1
+        y_position -= 0.4
+    values = table.pct_of_last_month.to_numpy()
+    shown = values.clip(max=clip)
+    better = values < 100
+    ax.scatter(shown[~better], [v for v, b in zip(y, better) if not b], s=60, color="#6b6b6b", zorder=3,
+               edgecolors="white", linewidths=1.5)
+    ax.scatter(shown[better], [v for v, b in zip(y, better) if b], s=60, color="#257de0", zorder=3,
+               edgecolors="white", linewidths=1.5)
+    for value, display, position in zip(values, shown, y):
+        text = f"{value:.0f}%" + (" →" if value > clip else "")
+        ax.annotate(text, (display, position), xytext=(-8 if value > clip else 8, 0), textcoords="offset points",
+                    va="center", ha="right" if value > clip else "left", fontsize=8.5, color="#191919")
+    ax.axvline(100, color="#191919", linewidth=1.2)
+    ax.text(100, 1.0, " Last-month forecast = 100%", transform=ax.get_xaxis_transform(), va="bottom", fontsize=8.5)
+    ax.set_yticks(ticks, labels, fontsize=9)
+    ax.set_xlim(60, clip + 5)
+    ax.set_ylim(min(y) - 0.8, 0.8)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Mean absolute error as % of the last-month forecast's (lower is better)")
+    fig.suptitle("No model reliably beat “next month equals this month”", x=0.01, ha="left",
+                 fontweight="bold", fontsize=12)
+    fig.text(0.01, 0.01, "Expanding-window one-month-ahead backtests. Arrests: 14 months (Jan 2025-Feb 2026). "
+             "Published population: 57 months (Oct 2021-Jun 2026).\nRecord-level series: 14 months. "
+             "Arrows mark values past the axis. The one lower error (blue) is within the noise of 14 forecasts.",
+             fontsize=7.5, color=NOTE_COLOR)
+    fig.tight_layout(rect=(0, 0.07, 1, 0.97))
     fig.savefig(path, dpi=160)
     plt.close(fig)

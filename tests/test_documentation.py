@@ -172,8 +172,8 @@ def test_record_level_flow_forecast_documentation_matches_generated_tables():
     assert f"CRPS is {flow.mean_crps:,.1f} versus {last.mean_crps:,.1f}" in master
     assert f"MAE is worse ({flow.mae:,.1f} versus {last.mae:,.1f})" in master
     assert f"cover only {int(flow.cover80 * len(predictions))} of {len(predictions)} targets" in master
-    summary = report.split("### Forecasting\n", 1)[1].split("\n## ", 1)[0].strip()
-    assert len(summary.split("\n\n")) == 1
+    summary = report.split("## Forecasting\n", 1)[1].strip().split("\n\n", 1)[0]
+    assert "forecast_scorecard.png" in report and "monthly_adp_forecast.png" in report
     assert "did not beat a simple last-month baseline" in summary
     assert "experimental flow forecast was mixed" in summary
     assert "reliable operational forecasts" in summary
@@ -194,3 +194,45 @@ def test_adp_dm_and_interval_claims_match_generated_tables():
     metrics = pd.read_csv(REPO / "analysis/results/adp_forecast_metrics.csv")
     row = metrics[(metrics.source == "records") & (metrics.model == "last_month") & (metrics.period == "full")].iloc[0]
     assert f"{row.cover80:.2f} and {row.cover95:.2f} for last-month" in master
+
+
+def test_stay_length_documentation_matches_generated_tables():
+    results = REPO / "analysis/survival_results"
+    summary = pd.read_csv(results / "period_summary.csv").set_index("period")
+    differences = pd.read_csv(results / "period_differences.csv").set_index("period")
+    sensitivity = pd.read_csv(results / "censoring_sensitivity.csv").set_index(["assumption", "period"])
+    report = (REPO / "final_report.md").read_text()
+    methods = (REPO / "docs/reproduction.md").read_text()
+    assert f"{summary.stays.sum():,} stays" in methods
+    for period, row in summary.iterrows():
+        median = f"{row.median_days:.1f} [{row.median_ci_low:.1f}, {row.median_ci_high:.1f}]"
+        assert f"| {period} | {int(row.stays):,} | {median} | {100 * row.held_30:.1f}% |" in methods
+    for year in ("2023", "2024", "2025"):
+        assert f"{summary.loc[year, 'median_days']:.1f} days" in report
+    for year in ("2024", "2025"):
+        assert f"{100 * summary.loc[year, 'held_90']:.1f}%" in report
+    diff = differences.loc["2025"]
+    assert f"{diff.held_90_pp:.1f} percentage points [{diff.held_90_pp_ci_low:.1f}, {diff.held_90_pp_ci_high:.1f}]" in report
+    assert f"{diff.held_60_pp:.1f} percentage points higher [{diff.held_60_pp_ci_low:.1f}, {diff.held_60_pp_ci_high:.1f}]" in methods
+    extreme = sensitivity.loc[("unknown_ends_treated_as_exits_at_cutoff", "2025"), "held_90"]
+    assert f"{100 * extreme:.1f}%" in report and f"{100 * extreme:.1f}%" in methods
+    open_2026 = summary.loc["2026 to Mar 11"]
+    assert f"{100 * open_2026.censored / open_2026.stays:.0f}% were still open" in report
+
+
+def test_monthly_panel_documentation_matches_generated_table():
+    results = pd.read_csv(REPO / "analysis/results/state_month_regressions.csv")
+    primary = results.loc[results.inference_family == "primary"].set_index("outcome_key")
+    report = (REPO / "final_report.md").read_text()
+    methods = (REPO / "docs/reproduction.md").read_text()
+    assert f"{primary.typical_rise.iloc[0]:.2f} more arrests per 100,000" in report
+    unemp = primary.loc["unemp"]
+    interval = f"{unemp.effect_at_typical_rise:.3f} [{unemp.effect_ci_low:.3f}, {unemp.effect_ci_high:.3f}]"
+    assert interval.replace("-", "−") in report and interval.replace("-", "−") in methods
+    for key in ("log_violent", "log_property"):
+        row = primary.loc[key]
+        interval = f"{row.effect_at_typical_rise:.1f} [{row.effect_ci_low:.1f}, {row.effect_ci_high:.1f}]"
+        assert interval.replace("-", "−") in report
+    for key, row in primary.iterrows():
+        assert f"| {int(row.n):,} |" in report
+    assert f"{unemp.mde_at_annual_iqr:.2f} points against" in report

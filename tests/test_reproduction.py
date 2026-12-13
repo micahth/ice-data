@@ -20,6 +20,7 @@ def test_reproduction_runs_adp_stages_after_their_inputs():
         "03_facility_changes.py",
         "04_arrest_locations.py",
         "05_arrest_regressions.py",
+        "state_month_panel.py",
         "arrest_cleaning.py",
         "forecast_arrests.py",
         "download_official_adp.py",
