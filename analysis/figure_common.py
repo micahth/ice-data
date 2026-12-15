@@ -145,12 +145,21 @@ MODEL_LABELS = {
     "log_ar1": "Log-AR(1)", "log_ar1_seasonal": "Log-AR(1) + month effects", "ets_damped": "Damped-trend ETS",
     "log_ar1_arrests": "Log-AR(1) + arrests", "seasonal_naive_drift": "Same month last year + drift",
     "seasonal_naive": "Same month last year", "seasonal_flow_bootstrap": "Entries/exits flow model",
+    "hierarchical_ar": "Pooled state model (pre-specified)",
+    "hierarchical_ar_diff": "Pooled state model in changes (follow-up)",
 }
 
 
-def forecast_scorecard(arrest_metrics, adp_metrics, flow_metrics, min_forecasts=8):
-    """Each model's full-sample MAE as a percentage of the last-month forecast's MAE."""
+def forecast_scorecard(arrest_metrics, adp_metrics, flow_metrics, min_forecasts=8, state_metrics=None):
+    """Each model's full-sample MAE as a percentage of the last-month forecast's MAE.
+
+    The optional state block uses mean absolute log error across the 50 states instead of MAE, so that
+    every state counts equally; it is still expressed relative to each state's own last month.
+    """
     blocks = [("Monthly arrests", arrest_metrics.set_index("model").mae)]
+    if state_metrics is not None:
+        full = state_metrics.loc[state_metrics.period == "full"].set_index("model")
+        blocks.append(("Arrests in each of 50 states", full.state_mean_abs_log_error))
     for source, label in [("published", "Published detention population"),
                           ("records", "Record-level detention population")]:
         rows = adp_metrics.loc[(adp_metrics.source == source) & (adp_metrics.period == "full")
@@ -208,9 +217,41 @@ def plot_forecast_scorecard(table, path, clip=180):
     fig.suptitle("No model reliably beat “next month equals this month”", x=0.01, ha="left",
                  fontweight="bold", fontsize=12)
     fig.text(0.01, 0.01, "Expanding-window one-month-ahead backtests. Arrests: 14 months (Jan 2025-Feb 2026). "
-             "Published population: 57 months (Oct 2021-Jun 2026).\nRecord-level series: 14 months. "
-             "Arrows mark values past the axis. The one lower error (blue) is within the noise of 14 forecasts.",
+             "States: 1,200 forecasts over 24 months (Mar 2024-Feb 2026), log error.\n"
+             "Published population: 57 months (Oct 2021-Jun 2026). Record-level series: 14 months. "
+             "Arrows mark values past the axis.\nThe one lower error (blue) is within the noise of 14 forecasts.",
              fontsize=7.5, color=NOTE_COLOR)
-    fig.tight_layout(rect=(0, 0.07, 1, 0.97))
+    fig.tight_layout(rect=(0, 0.085, 1, 0.97))
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+
+
+def plot_event_study(paths, summary, path, definition="first_agreement"):
+    """Small multiples: each outcome's path around a state's first 2025 287(g) Task Force agreement."""
+    set_style()
+    rows = summary.loc[summary.definition == definition].set_index("outcome_key")
+    keys = list(rows.index)
+    fig, axes = plt.subplots(2, 2, figsize=(11, 6.6), sharex=True)
+    for ax, key in zip(axes.flat, keys):
+        p = paths.loc[(paths.outcome_key == key) & (paths.definition == definition)].sort_values("event_time")
+        ax.fill_between(p.event_time, p.ci_low, p.ci_high, color=OLD_COLOR, alpha=0.18, linewidth=0)
+        ax.plot(p.event_time, p.estimate, color=OLD_COLOR, linewidth=2)
+        ax.scatter(p.event_time, p.estimate, s=16, color=OLD_COLOR, zorder=3, edgecolors="white", linewidths=1)
+        ax.axhline(0, color="#191919", linewidth=0.9)
+        ax.axvline(-0.5, color=NOTE_COLOR, linewidth=0.9, linestyle="--")
+        r = rows.loc[key]
+        ax.set_title(r.outcome, loc="left", fontsize=10.5)
+        ax.text(0.99, 0.04, f"Months 0-6 average: {r.post_avg_0_6:+.2f} [{r.post_ci_low:.2f}, {r.post_ci_high:.2f}]"
+                f"\nPre-trend test p = {r.pretrend_p:.2f}", transform=ax.transAxes, ha="right", va="bottom",
+                fontsize=8, color="#191919")
+    for ax in axes[1]:
+        ax.set_xlabel("Months since the state's first 2025 Task Force agreement")
+    fig.suptitle("Adopting 287(g) task forces was not followed by detectable changes in arrests, jobs or crime",
+                 x=0.01, ha="left", fontweight="bold", fontsize=12)
+    fig.text(0.01, 0.01, "Each point: change since the month before adoption in 36 adopting states, minus the same "
+             "change in 14 states with no agreement (cohort-weighted).\nShaded: 95% bootstrap intervals, resampling "
+             "states. Agreements: Deportation Data Project 287(g) dataset. Arrests: apprehension state.",
+             fontsize=7.5, color=NOTE_COLOR)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.96))
     fig.savefig(path, dpi=160)
     plt.close(fig)

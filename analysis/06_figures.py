@@ -16,6 +16,7 @@ from figure_common import (
     plot_stay_survival,
     forecast_scorecard,
     plot_forecast_scorecard,
+    plot_event_study,
     plot_monthly_arrests,
     set_style,
 )
@@ -144,8 +145,14 @@ def main():
     plot_forecast_scorecard(
         forecast_scorecard(pd.read_csv(f"{R}/arrest_forecast_metrics.csv"),
                            pd.read_csv(f"{R}/adp_forecast_metrics.csv"),
-                           pd.read_csv(f"{R}/detention_flow_metrics.csv")),
+                           pd.read_csv(f"{R}/detention_flow_metrics.csv"),
+                           state_metrics=pd.read_csv(f"{R}/state_forecast_metrics.csv")),
         os.path.join(F, "forecast_scorecard.png"),
+    )
+    plot_event_study(
+        pd.read_csv(f"{R}/event_study_287g_paths.csv"),
+        pd.read_csv(f"{R}/event_study_287g_summary.csv"),
+        os.path.join(F, "fig8_287g_event_study.png"),
     )
     plot_stay_survival(
         pd.read_csv(os.path.join(HERE, "survival_results", "kaplan_meier_by_period.csv")),
