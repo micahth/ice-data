@@ -53,14 +53,14 @@ Section 287(g) lets ICE deputize local police. In late January 2025 ICE revived 
 
 | Outcome | Average change, months 0–6 [95% CI] | Pre-trend test p |
 |---|---|---:|
-| Arrest rate (log points ×100) | −2.6 [−21.3, 16.1] | 0.61 |
-| Unemployment rate (percentage points) | −0.01 [−0.13, 0.12] | 0.85 |
-| Violent crime rate (log points ×100) | −4.6 [−15.8, 3.6] | 0.44 |
-| Property crime rate (log points ×100) | 4.0 [−4.2, 14.0] | 0.65 |
+| Arrest rate (log points ×100) | −2.6 [−21.1, 16.0] | 0.70 |
+| Unemployment rate (percentage points) | −0.01 [−0.12, 0.11] | 0.86 |
+| Violent crime rate (log points ×100) | −4.6 [−15.2, 3.8] | 0.61 |
+| Property crime rate (log points ×100) | 4.0 [−3.8, 12.4] | 0.74 |
 
 Before adoption, adopting and non-adopting states moved together on every outcome, which is what makes the comparison credible. After adoption they kept moving together. The arrest estimate rules out an increase larger than about 17% in the first seven months, and the unemployment estimate rules out a change larger than about an eighth of a percentage point either way.
 
-The likeliest reading is that the 2025 surge was driven nationally: ICE arrests rose about as fast in states without local agreements, including through large federal operations in non-adopting states. The design measures adoption, not how many agencies signed or how active they were. A sensitivity check that waits until a state has ten agreements is uninformative because its unemployment pre-trend fails (see [methods](docs/methods.md#287g-event-study)).
+The likeliest reading is that the 2025 surge was driven nationally: ICE arrests rose about as fast in states without local agreements, including through large federal operations in non-adopting states. The design measures adoption, not how many agencies signed or how active they were. A sensitivity check that dates adoption to a state's tenth agreement, which only 18 states reach, also passes its pre-trend tests and also finds no detectable change (see [methods](docs/methods.md#287g-event-study)).
 
 ## Forecasting
 

@@ -343,6 +343,7 @@ Use the [reproduction commands](#reproduce-published-results): run scripts `01`â
 | `state_month_panel.py` | `state_month_panel`, `state_month_regressions` (run after `05`, which writes the detection-limit contrast it reuses) |
 | `event_study_287g.py` | `event_study_287g_summary`, `event_study_287g_paths`, `event_study_287g_adoption` (reads `state_month_panel` and `data/ice_287g_agreements.csv`) |
 | `forecast_states.py` | `state_forecast_backtest`, `state_forecast_metrics`, `state_forecast_fits` (reads `state_month_panel`) |
+| `check_results_current.py` | Nothing; reruns `event_study_287g.py` and `forecast_states.py` and fails if the committed CSVs differ (run in CI) |
 | `download_official_adp.py` | Pinned `data/ice_published_adp_monthly.csv`, `published_adp_revisions` |
 | `audit_detention_intervals.py` | `detention_interval_audit` |
 | `07_monthly_adp.py` | `monthly_adp_records`, `adp_series_reconciliation` |

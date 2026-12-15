@@ -84,18 +84,22 @@ N_BOOT = 1999
 SEED = 287
 
 
-def _att_paths(Y, cohort_pos, cohorts, never, weights):
+def _att_paths(Y, cohort_pos, cohorts, never, weights, return_counts=False):
     """Cohort-size-weighted ATT for every event time, given state weights (bootstrap counts).
 
     Y: states x months array (NaN where missing). cohort_pos: month position of each cohort.
     cohorts: list of boolean state masks, one per cohort. never: boolean mask of never-adopters.
+    Weights are state counts, so a bootstrap draw gives the same answer as recomputing the
+    estimator on a panel in which each resampled state appears that many times. With
+    return_counts, also returns how many cohorts contribute to each event time.
     """
     n_months = Y.shape[1]
-    out = {}
+    out, counts = {}, {}
     for lag in EVENT_TIMES:
         if lag == REFERENCE:
             continue
         num = den = 0.0
+        contributing = 0
         for pos, members in zip(cohort_pos, cohorts):
             t, b = pos + lag, pos + REFERENCE
             if not (0 <= t < n_months and 0 <= b < n_months):
@@ -108,8 +112,10 @@ def _att_paths(Y, cohort_pos, cohorts, never, weights):
             att = (wt @ np.nan_to_num(change)) / wt.sum() - (wc @ np.nan_to_num(change)) / wc.sum()
             size = wt.sum()  # cohort mass in this state-resampling draw
             num, den = num + size * att, den + size
+            contributing += 1
         out[lag] = num / den if den else np.nan
-    return out
+        counts[lag] = contributing
+    return (out, counts) if return_counts else out
 
 
 def event_study(panel, outcome, adoption, n_boot=N_BOOT, seed=SEED):
@@ -123,7 +129,7 @@ def event_study(panel, outcome, adoption, n_boot=N_BOOT, seed=SEED):
     cohort_months = sorted(adopt.dropna().unique())
     cohort_pos = [months.index(e) for e in cohort_months]
     cohorts = [(adopt == e).to_numpy() & observed for e in cohort_months]
-    point = _att_paths(Y, cohort_pos, cohorts, never, np.ones(len(states)))
+    point, contributing = _att_paths(Y, cohort_pos, cohorts, never, np.ones(len(states)), return_counts=True)
 
     rng = np.random.default_rng(seed)
     treated_idx = np.flatnonzero(adopt.notna().to_numpy() & observed)
@@ -139,9 +145,8 @@ def event_study(panel, outcome, adoption, n_boot=N_BOOT, seed=SEED):
              "n_cohorts": 0}]
     for lag, est in point.items():
         d = draws[lag].dropna()
-        n_cohorts = sum(0 <= pos + lag < len(months) for pos in cohort_pos)
         rows.append({"event_time": lag, "estimate": est, "se": d.std(), "ci_low": d.quantile(0.025),
-                     "ci_high": d.quantile(0.975), "n_cohorts": n_cohorts})
+                     "ci_high": d.quantile(0.975), "n_cohorts": contributing[lag]})
     path = pd.DataFrame(rows).sort_values("event_time").reset_index(drop=True)
 
     pre_point = np.array([point[lag] for lag in PRE_TEST])
