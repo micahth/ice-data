@@ -55,6 +55,14 @@ def test_manifest_covers_exact_pipeline_inputs_and_matches_pinned_lfs_objects():
         CSV_INPUTS["arrests"] + CSV_INPUTS["detention-stints"] + CSV_INPUTS["detention-stays"]
     )
     guide = (REPO / "docs/reproduction.md").read_text()
+    # A shallow clone (e.g. `git clone --depth 1`) lacks the pinned revision. CI
+    # checks out full history, so this skip only affects quick local clones.
+    present = subprocess.run(
+        ["git", "cat-file", "-e", f"{manifest['revision']}^{{commit}}"],
+        cwd=REPO, capture_output=True, check=False,
+    )
+    if present.returncode != 0:
+        pytest.skip("pinned revision not in this clone; run `git fetch --unshallow` to check LFS pointers")
     for name, metadata in manifest["files"].items():
         pointer = subprocess.check_output(
             ["git", "show", f"{manifest['revision']}:data/{name}"], cwd=REPO, text=True,

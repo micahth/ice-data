@@ -84,7 +84,7 @@ def test_cleaning_flow_figure_counts_match_documented_cohort():
     assert f"{int(counts['Analysis cohort']):,}" in report
 
 
-def test_headline_consistently_leads_with_annual_arrest_comparison():
+def test_headlines_lead_with_documented_findings():
     monthly = pd.read_csv(REPO / "analysis/results/monthly_arrests.csv")
     annual = monthly.groupby(monthly.month.str[:4]).arrests.sum()
     ratio = annual["2025"] / annual["2024"]
@@ -93,9 +93,13 @@ def test_headline_consistently_leads_with_annual_arrest_comparison():
                 f"to {annual['2025']:,} in 2025.**")
     readme_finding = (f"**Arrests nearly tripled.** Recorded arrests rose from {annual['2024']:,} in 2024 "
                       f"to {annual['2025']:,} in 2025")
-    for path, expected in [("README.md", (headline, readme_finding)), ("final_report.md", (headline,))]:
-        text = (REPO / path).read_text()
-        assert any(value in text[:600] for value in expected), path
+    report = (REPO / "final_report.md").read_text()
+    assert headline in report[:600], "final_report.md"
+    # The README leads with the forecasting result; the arrest comparison is the
+    # second of its headline findings.
+    readme = (REPO / "README.md").read_text()
+    findings = readme[readme.index("## The Five Biggest Findings"):]
+    assert findings.index("1. **Last month's value was the best forecast.**") < findings.index("2. " + readme_finding)
 
 
 def test_facility_counts_are_supported_by_activity_table():

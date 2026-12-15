@@ -1,0 +1,53 @@
+# Streamlit Community Cloud puts apps to sleep after a period without visitors,
+# and a sleeping app shows a "wake up" page instead of the dashboard. This visits
+# the app on a schedule and presses the wake button if it is there, so a reviewer
+# who clicks the README link sees the dashboard.
+#
+# Note: GitHub pauses scheduled workflows in repositories with no commits for 60
+# days. If that happens, re-enable it from the Actions tab.
+name: Keep dashboard awake
+
+on:
+  schedule:
+    - cron: '17 */8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright
+        run: |
+          python -m pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Visit the app and wake it if needed
+        env:
+          APP_URL: https://micahth-ice-data.streamlit.app
+        run: |
+          python - <<'PY'
+          import os
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto(os.environ["APP_URL"], wait_until="networkidle", timeout=120_000)
+              button = page.get_by_role("button", name="Yes, get this app back up!")
+              if button.count():
+                  button.click()
+                  print("App was asleep; wake requested.")
+                  page.wait_for_timeout(60_000)
+              else:
+                  print("App was already awake.")
+              browser.close()
+          PY
