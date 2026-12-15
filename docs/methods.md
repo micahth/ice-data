@@ -105,7 +105,9 @@ above each state's own last month, and its national total error was 32% above.
 Because errors in one month are correlated across states, tests use one averaged
 loss per month (Diebold–Mariano, p = 0.19 over the full period, p = 0.05 from 2025
 on, both favouring the baseline). A follow-up in month-to-month changes, specified
-after seeing that result and labelled as such, came within 1.2% of the baseline.
+after seeing that result and labelled as such, came within 2% of the baseline.
+It uses the Nelder–Mead optimizer to avoid unstable singular-covariance fits at
+the zero-variance boundary; convergence status is recorded with each fit.
 The first forecast month moved from February to March 2024 so both models share
 the same months; the pre-specified model's result was unchanged.
 

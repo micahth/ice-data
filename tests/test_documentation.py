@@ -279,6 +279,8 @@ def test_state_forecast_documentation_matches_generated_table():
     assert f"p = {row.state_dm_p:.2f}" in methods
     assert f"had {pct}% more error" in (REPO / "README.md").read_text()
     assert (full.drop(index="last_month").state_relative_to_last_month > 1).all()
+    assert full.loc["hierarchical_ar_diff", "state_relative_to_last_month"] < 1.02
+    assert "within 2% of the baseline" in report and "within 2% of the baseline" in methods
 
 
 def test_event_study_sensitivity_documentation_matches_generated_table():

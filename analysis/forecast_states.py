@@ -15,7 +15,8 @@ month T+1 is exp(b0 + rho*y[s,T] + gamma*g[T] + u_hat[s]) - 1, a conditional med
 
 Follow-up, added after the model above lost to the baseline and labelled as such in every output:
 the same pooled model in first differences (dy[s,t] on dy[s,t-1] and g[t-1], state random
-intercepts), which cannot mean-revert toward an old level. It was run once and not tuned.
+intercepts), which cannot mean-revert toward an old level. It was not tuned. Nelder-Mead avoids
+unstable singular-covariance solutions in the default optimizer near the zero-variance boundary.
 
 Baseline: each state's own last month. Primary metric: mean absolute log error across states, so
 every state counts equally. Secondary: absolute error of the national total (sum of the 50 state
