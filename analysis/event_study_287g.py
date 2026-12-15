@@ -106,7 +106,7 @@ def _att_paths(Y, cohort_pos, cohorts, never, weights):
             if wt.sum() == 0 or wc.sum() == 0:
                 continue
             att = (wt @ np.nan_to_num(change)) / wt.sum() - (wc @ np.nan_to_num(change)) / wc.sum()
-            size = (members & ok).sum()  # fixed cohort weights from the original sample
+            size = wt.sum()  # cohort mass in this state-resampling draw
             num, den = num + size * att, den + size
         out[lag] = num / den if den else np.nan
     return out
