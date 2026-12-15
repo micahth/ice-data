@@ -66,13 +66,11 @@ def predict(history):
         raise ValueError(f"Need at least {MIN_TRAIN} months of history")
     history = history.rename_axis(index="month", columns="state")
     import statsmodels.formula.api as smf
-    from statsmodels.tools.sm_exceptions import ConvergenceWarning
-
-    def fit_mixed(formula, data):
-        with warnings.catch_warnings(record=True) as caught:
+    def fit_mixed(formula, data, method=None):
+        with warnings.catch_warnings(record=True):
             warnings.simplefilter("always")
-            fit = smf.mixedlm(formula, data, groups=data["state"]).fit(reml=True)
-        status = "no_convergence" if any(issubclass(w.category, ConvergenceWarning) for w in caught) else "ok"
+            fit = smf.mixedlm(formula, data, groups=data["state"]).fit(reml=True, method=method)
+        status = "ok" if fit.converged else "no_convergence"
         try:
             intercepts = pd.Series({s: float(re.iloc[0]) for s, re in fit.random_effects.items()})
         except ValueError:  # state variance estimated at zero: complete pooling
@@ -89,7 +87,7 @@ def predict(history):
     drows = pd.DataFrame({"dy": change.stack(future_stack=True),
                           "dy_lag": change.shift().stack(future_stack=True)}).reset_index()
     drows["g_lag"] = drows.month.map(growth.shift())
-    dfit, du, dstatus = fit_mixed("dy ~ dy_lag + g_lag", drows.dropna())
+    dfit, du, dstatus = fit_mixed("dy ~ dy_lag + g_lag", drows.dropna(), method="nm")
     dfe = dfit.fe_params
     diff = last + dfe["Intercept"] + dfe["dy_lag"] * change.iloc[-1] + dfe["g_lag"] * g_now + du
 

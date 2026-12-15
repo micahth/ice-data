@@ -76,6 +76,25 @@ def test_state_forecast_reads_only_the_past():
     assert (predictions.forecast >= 0).all()
 
 
+def test_state_forecast_difference_model_at_variance_boundary():
+    import statsmodels.formula.api as smf
+
+    history = fs.load_panel().loc[:"2025-03"]
+    predictions, params = fs.predict(history)
+    history = history.rename_axis(index="month", columns="state")
+    _, logy, growth = fs._training_rows(history)
+    change = logy.diff()
+    rows = pd.DataFrame({"dy": change.stack(future_stack=True),
+                         "dy_lag": change.shift().stack(future_stack=True)}).reset_index()
+    rows["g_lag"] = rows.month.map(growth.shift())
+    pooled = smf.ols("dy ~ dy_lag + g_lag", rows.dropna()).fit().params
+    expected = np.expm1(logy.iloc[-1] + pooled["Intercept"] + pooled["dy_lag"] * change.iloc[-1]
+                        + pooled["g_lag"] * growth.iloc[-1]).clip(lower=0)
+
+    np.testing.assert_allclose(predictions.hierarchical_ar_diff, expected, rtol=1e-5, atol=1e-5)
+    assert params["diff_fit_status"] == "ok"
+
+
 def test_bootstrap_weights_equal_recomputing_on_resampled_states(monkeypatch):
     """A draw's state counts must give the same paths as duplicating those states in the panel."""
     panel, adoption = _synthetic_panel(effect=5.0, seed=4)
