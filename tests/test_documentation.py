@@ -1,10 +1,16 @@
-from pathlib import Path
 import re
+from pathlib import Path
 from urllib.parse import unquote
 
+import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
+
+
+def report_and_methods():
+    """The report keeps headline numbers; supporting tables and caveats live in docs/methods.md."""
+    return (REPO / "final_report.md").read_text() + "\n" + (REPO / "docs/methods.md").read_text()
 
 
 def test_local_report_links_exist():
@@ -29,6 +35,7 @@ def test_report_headline_and_intervals_match_generated_tables():
     monthly = pd.read_csv(REPO / "analysis/results/monthly_arrests.csv")
     assert f"{monthly.loc[~monthly.partial_month, 'arrests'].max():,}" in report
     reg = pd.read_csv(REPO / "analysis/results/arrest_regressions.csv")
+    report = report_and_methods()
     for _, row in reg[(reg.era == "New") & (reg.term == "arr_rate10") &
                       reg.spec.isin(["M0 + lagged outcome", "M2 + controls"])].iterrows():
         interval = f"[{row.ci_low:.3f}, {row.ci_high:.3f}]".replace("-", "−")
@@ -49,7 +56,7 @@ def test_report_headline_and_intervals_match_generated_tables():
 
 
 def test_lagged_arrest_report_matches_generated_table():
-    report = (REPO / "final_report.md").read_text()
+    report = report_and_methods()
     results = pd.read_csv(REPO / "analysis/results/arrest_lag_regressions.csv")
     selected = results[(results.outcome_year == 2025) & (results.spec == "Lagged outcome")]
     assert len(selected) == 4
@@ -223,7 +230,7 @@ def test_stay_length_documentation_matches_generated_tables():
 def test_monthly_panel_documentation_matches_generated_table():
     results = pd.read_csv(REPO / "analysis/results/state_month_regressions.csv")
     primary = results.loc[results.inference_family == "primary"].set_index("outcome_key")
-    report = (REPO / "final_report.md").read_text()
+    report = report_and_methods()
     methods = (REPO / "docs/reproduction.md").read_text()
     assert f"{primary.typical_rise.iloc[0]:.2f} more arrests per 100,000" in report
     unemp = primary.loc["unemp"]
@@ -236,3 +243,39 @@ def test_monthly_panel_documentation_matches_generated_table():
     for key, row in primary.iterrows():
         assert f"| {int(row.n):,} |" in report
     assert f"{unemp.mde_at_annual_iqr:.2f} points against" in report
+
+
+def test_event_study_documentation_matches_generated_table():
+    summary = pd.read_csv(REPO / "analysis/results/event_study_287g_summary.csv")
+    primary = summary.loc[summary.definition == "first_agreement"].set_index("outcome_key")
+    report = (REPO / "final_report.md").read_text()
+    methods = (REPO / "docs/methods.md").read_text()
+    for key, digits in [("log_arrest_rate", 1), ("unemp", 2), ("log_violent", 1), ("log_property", 1)]:
+        row = primary.loc[key]
+        cell = (f"{row.post_avg_0_6:.{digits}f} [{row.post_ci_low:.{digits}f}, {row.post_ci_high:.{digits}f}] "
+                f"| {row.pretrend_p:.2f} |").replace("-", "−")
+        assert cell in report
+        assert f"| {row.post_mde:.{digits}f} |" in methods
+        assert row.pretrend_p > 0.05  # the pre-registered design is only reported because pre-trends pass
+    arrests = primary.loc["log_arrest_rate"]
+    upper_pct = round(100 * (np.exp(arrests.post_ci_high / 100) - 1))
+    for text in (report, (REPO / "README.md").read_text()):
+        assert f"larger than about {upper_pct}%" in text
+    assert int(arrests.n_adopting_states) == 36 and int(arrests.n_never_states) == 14
+
+
+def test_state_forecast_documentation_matches_generated_table():
+    metrics = pd.read_csv(REPO / "analysis/results/state_forecast_metrics.csv")
+    full = metrics.loc[metrics.period == "full"].set_index("model")
+    row = full.loc["hierarchical_ar"]
+    assert row.specified == "before backtest" and full.loc["hierarchical_ar_diff", "specified"] != "before backtest"
+    assert int(row.n_state_forecasts) == 1200 and int(row.n_months) == 24
+    pct = round(100 * (row.state_relative_to_last_month - 1))
+    national = round(100 * (row.national_relative_to_last_month - 1))
+    report = (REPO / "final_report.md").read_text()
+    methods = (REPO / "docs/methods.md").read_text()
+    assert f"**{pct}% more error**" in report and f"{national}% more" in report
+    assert f"{100 * (row.state_relative_to_last_month - 1):.1f}%" in methods
+    assert f"p = {row.state_dm_p:.2f}" in methods
+    assert f"had {pct}% more error" in (REPO / "README.md").read_text()
+    assert (full.drop(index="last_month").state_relative_to_last_month > 1).all()
