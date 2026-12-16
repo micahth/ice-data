@@ -140,7 +140,7 @@ The dashboard reads committed aggregate tables; no individual records are needed
 
 ## AI use
 
-Claude and GitHub Copilot assisted with code, While AI did make 
+Claude and GitHub Copilot assisted with code. While AI did make
 recommendations that were considered, the final responsibility for any decisions 
 or errors belongs to Micah Holmquist.
 
