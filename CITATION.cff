@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this repository's code, processed data, or findings, please cite it as below. Please also credit the Deportation Data Project for the source ICE data."
+type: dataset
+title: "ICE Arrests and Detention, 2023–2026"
+authors:
+  - family-names: Holmquist
+    given-names: Micah
+repository-code: "https://github.com/micahth/ice-data"
+url: "https://github.com/micahth/ice-data"
+abstract: >-
+  A reproducible analysis of U.S. Immigration and Customs Enforcement (ICE)
+  arrest, detainer, and detention records, linked to state-level crime,
+  economic, and demographic data, comparing enforcement in 2023–2024 with
+  2025 through March 2026.
+keywords:
+  - immigration enforcement
+  - ICE
+  - arrests
+  - detention
+  - FOIA
+references:
+  - type: data
+    title: "Immigration and Customs Enforcement data (March 2026 release)"
+    authors:
+      - name: "Deportation Data Project"
+    url: "https://deportationdata.org/data/ice.html"
+    year: 2026
+    date-accessed: "2026-07-24"
+    license: CC0-1.0
+    notes: "U.S. Immigration and Customs Enforcement records released under FOIA to the Deportation Data Project."
