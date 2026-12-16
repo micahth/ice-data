@@ -203,7 +203,7 @@ python analysis/06_figures.py
 The event study and state forecasts also run from committed tables
 (`python analysis/event_study_287g.py`, `python analysis/forecast_states.py`), and
 CI reruns them on every pull request to confirm that the committed results still
-match the code (`python analysis/check_results_current.py`).
+match the code (`python analysis/tools/check_results_current.py`).
 Regenerating the other tables requires roughly 3.4 GB of raw CSVs. See
 [full reproduction](reproduction.md#reproduce-published-results).
 

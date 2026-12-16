@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from arrest_common import ARREST_DAYS, clean_arrests, monthly_arrests
+from lib.arrest_common import ARREST_DAYS, clean_arrests, monthly_arrests
 from dashboard import location_view
 from forecast_arrests import backtest
 from sql_arrests import aggregate_arrests, run_sql
@@ -53,7 +53,7 @@ def test_sql_empty_cohort_fails_explicitly():
 
 
 def test_sql_reads_original_latin1_csv_without_pandas_conversion(tmp_path, monkeypatch):
-    from data_common import CSV_INPUTS
+    from lib.data_common import CSV_INPUTS
     import sql_arrests
     monkeypatch.delenv("ICE_DATA_DIR", raising=False)
     monkeypatch.setattr(sql_arrests, "REPO", tmp_path)

@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-import geo_common
+from lib import geo_common
 
 
 def test_external_inputs_have_publisher_retrieval_and_checksum_metadata():

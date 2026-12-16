@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 
 from arrest_cleaning import cleaning_flow, plot_cleaning_flow
-from arrest_common import ARREST_DAYS, clean_arrests, monthly_arrests
+from lib.arrest_common import ARREST_DAYS, clean_arrests, monthly_arrests
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

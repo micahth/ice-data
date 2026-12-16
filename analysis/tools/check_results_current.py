@@ -10,7 +10,7 @@ point and in the mixed-model optimizer; anything larger means the results need r
     python analysis/forecast_states.py
     python analysis/06_figures.py
 
-    python analysis/check_results_current.py
+    python analysis/tools/check_results_current.py
 """
 import sys
 from pathlib import Path
@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # analysis/
 sys.path.insert(0, str(HERE))
 
 import event_study_287g as es  # noqa: E402

@@ -8,7 +8,7 @@ import os
 import argparse
 
 import pandas as pd
-from arrest_common import ARREST_DAYS, clean_arrests, load_arrests, monthly_arrests
+from lib.arrest_common import ARREST_DAYS, clean_arrests, load_arrests, monthly_arrests
 
 
 def main():

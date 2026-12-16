@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 from scipy.stats import t
-from geo_common import STATE_ABBR
-from regression_common import require_control_coverage
+from lib.geo_common import STATE_ABBR
+from lib.regression_common import require_control_coverage
 
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "analysis/results"
@@ -81,8 +81,8 @@ def test_facility_adp_reconciles_to_national_total(name):
 
 
 def test_detention_censoring_sensitivity_reconciles_and_bounds_primary():
-    from geo_common import PERIODS
-    from ice_lib import window_days
+    from lib.geo_common import PERIODS
+    from lib.ice_lib import window_days
 
     table = pd.read_csv(RESULTS / "detention_censoring_sensitivity.csv")
     assert len(table) == 3 * len(PERIODS)

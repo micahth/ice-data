@@ -4,7 +4,7 @@ import pytest
 import statsmodels.formula.api as smf
 
 from arrest_lag import lagged_arrest_regressions
-from regression_common import (
+from lib.regression_common import (
     CONTROL_COLUMNS, coefficient, fit, primary_bh, republican_vote_share, require_control_coverage,
 )
 

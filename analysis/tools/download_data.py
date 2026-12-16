@@ -92,7 +92,7 @@ def main():
     parser.add_argument("--datasets", nargs="+", choices=SOURCES, help="Alternative parquet datasets only")
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
-    data = Path(__file__).resolve().parent.parent / "data"
+    data = Path(__file__).resolve().parents[2] / "data"
     if args.source == "published":
         if args.datasets:
             parser.error("--datasets requires --source alternative; published reproduction needs all six CSVs")

@@ -8,9 +8,9 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(__file__))
-from data_common import read_source  # noqa: E402
-from geo_common import CUTOFF, RESULTS  # noqa: E402
-from ice_lib import adp, build_intervals, interval_diagnostics, overlap_days, window_days  # noqa: E402
+from lib.data_common import read_source  # noqa: E402
+from lib.geo_common import CUTOFF, RESULTS  # noqa: E402
+from lib.ice_lib import adp, build_intervals, interval_diagnostics, overlap_days, window_days  # noqa: E402
 
 COLUMNS = ["book_in_date_time", "book_out_date_time", "stay_book_out_date_time", "unique_identifier",
            "stay_ID", "duplicate_drop_row"]

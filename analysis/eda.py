@@ -12,9 +12,9 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-from arrest_common import clean_arrests, load_arrests, monthly_arrests
-from data_common import read_source
-from figure_common import plot_monthly_arrests, set_style
+from lib.arrest_common import clean_arrests, load_arrests, monthly_arrests
+from lib.data_common import read_source
+from lib.figure_common import plot_monthly_arrests, set_style
 
 sns.set_theme(style="whitegrid")
 set_style()

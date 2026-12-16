@@ -1,0 +1,54 @@
+# Keeps the hosted dashboard from going to sleep, so reviewers do not wait
+# minutes for it to wake. Streamlit Community Cloud puts apps to sleep after
+# about 12 hours without a visitor, and a plain HTTP request does not count as
+# a visit: the app only starts when a browser runs its JavaScript. So this job
+# opens the app in headless Chromium every 6 hours and, if the sleep page is
+# showing, presses its wake-up button. It reads nothing from the repository
+# and never pushes.
+#
+# GitHub turns off scheduled workflows after 60 days without repository
+# activity. If the dashboard starts sleeping again, re-enable this workflow
+# from the Actions tab.
+name: Keep dashboard awake
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # every 6 hours, at minute 17
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_URL: https://micahth-ice-data.streamlit.app
+    steps:
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --quiet playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Open the dashboard and wake it if asleep
+        shell: python
+        run: |
+          import os
+          from playwright.sync_api import sync_playwright
+
+          url = os.environ["APP_URL"]
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto(url, wait_until="domcontentloaded", timeout=60_000)
+              page.wait_for_timeout(10_000)
+              button = page.get_by_role("button", name="get this app back up")
+              if button.count():
+                  print("Dashboard was asleep; pressing the wake-up button.")
+                  button.first.click()
+                  # Waking takes a few minutes; stay connected while it starts.
+                  page.wait_for_timeout(240_000)
+              else:
+                  print("Dashboard was awake; this visit resets its idle timer.")
+                  page.wait_for_timeout(30_000)
+              browser.close()

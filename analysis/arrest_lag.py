@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 from statsmodels.stats.multitest import multipletests
 
-from regression_common import coefficient, fit
+from lib.regression_common import coefficient, fit
 
 
 OUTCOMES = {

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from data_common import read_source
+from lib.data_common import read_source
 
 COHORT_START = pd.Timestamp("2023-01-01")
 OPEN_RECORDS_FROM = pd.Timestamp("2025-01-01")

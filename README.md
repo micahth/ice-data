@@ -1,6 +1,6 @@
 # ICE Arrests and Detention, 2023–2026
 
-**[Open the live dashboard →](https://micahth-ice-data.streamlit.app)** Explore arrest records by state or ICE area, period and measure. No install needed. It sleeps when no one has used it for a while. If you see a sleep page, click the wake-up button and allow about four minutes.
+**[Open the live dashboard →](https://micahth-ice-data.streamlit.app)** Explore arrest records by state or ICE area, period and measure. No install needed. A scheduled visit keeps it awake. If you see a sleep page anyway, click the wake-up button and allow about four minutes.
 
 [![Dashboard screenshot: share of 2025–26 ICE arrest records by state, led by Texas](docs/dashboard.png)](https://micahth-ice-data.streamlit.app)
 

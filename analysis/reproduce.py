@@ -8,7 +8,7 @@ import sys
 
 import pandas as pd
 
-from download_data import verify_published
+from tools.download_data import verify_published
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = (
@@ -22,7 +22,7 @@ SCRIPTS = (
     "forecast_states.py",
     "arrest_cleaning.py",
     "forecast_arrests.py",
-    "download_official_adp.py",
+    "tools/download_official_adp.py",
     "audit_detention_intervals.py",
     "07_monthly_adp.py",
     "forecast_adp.py",

@@ -62,6 +62,6 @@ jobs:
       # cannot see a code change that leaves those tables out of date.
       # Rerun the analyses that need no raw data and compare (about 1 minute).
       - name: Check committed results match the code
-        run: python analysis/check_results_current.py
+        run: python analysis/tools/check_results_current.py
         env:
           MPLBACKEND: Agg
