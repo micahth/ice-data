@@ -37,8 +37,6 @@ A reproducible analysis of ICE arrest and detention records that runs from data 
 
 Holmquist, M. (2026). *ICE arrests and detention, 2023–2026* [Computer software]. GitHub. https://github.com/micahth/ice-data
 
-### Data sources
-
 ## Data Sources
 
 The arrest, detainer and detention records are U.S. government data. ICE released them under the Freedom of Information Act to the Deportation Data Project, which posts them publicly. Pinned copies of the other sources are listed in [docs/reproduction.md](docs/reproduction.md#sources-and-frozen-retrieval).
