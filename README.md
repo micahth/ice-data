@@ -32,3 +32,7 @@
 A reproducible analysis of ICE arrest and detention records that runs from data cleaning through trend analysis, causal-inference designs and forecasting to a report, figures and a live dashboard. Skills used: Python, pandas, statsmodels, SQL, econometrics, time-series forecasting, data visualization, automated testing and GitHub Actions.
 
 **Explore:** [Live dashboard](https://micahth-ice-data.streamlit.app) ([run locally](docs/reproduction.md#dashboard)) · [Report](final_report.md) · [Methods](docs/methods.md) · [Data source](https://deportationdata.org/data/ice.html) · [AI use](docs/reproduction.md#ai-use)
+
+## How to Cite
+
+Holmquist, M. (2026). *ICE arrests and detention, 2023–2026* [Computer software]. GitHub. https://github.com/micahth/ice-data
