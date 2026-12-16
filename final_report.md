@@ -47,7 +47,7 @@ The national average daily population (ADP) rose from **33.6k to 55.1k** between
 
 ## Did 287(g) Agreements Change Arrests, Jobs or Crime?
 
-Section 287(g) lets ICE deputize local police. In late January 2025 ICE revived its Task Force Model, which lets officers make immigration arrests during routine policing. States signed on at different times, from Texas in January to Wisconsin in September, while 14 states signed none. That staggered timing supports an event study: for each group of states that adopted in the same month, compare the change in an outcome since the month before adoption with the same change in non-adopting states. I fixed the design, outcomes and summary measures before running it.
+Section 287(g) lets ICE deputize local police. In late January 2025 ICE revived its Task Force Model, which lets officers make immigration arrests during routine policing. States signed on at different times, from Texas in January to Wisconsin in September, while 14 states signed none. That staggered timing supports an event study: for each group of states that adopted in the same month, compare the change in an outcome since the month before adoption with the same change in non-adopting states. The main specification uses one adoption rule, four outcomes and one summary measure, and I report all four outcomes.
 
 ![Event study around each state's first 2025 Task Force agreement](analysis/figures/fig8_287g_event_study.png)
 
@@ -66,7 +66,7 @@ The likeliest reading is that the 2025 surge was driven nationally: ICE arrests 
 
 The simplest possible forecast, that next month will look like this month, did at least as well as anything I built. The arrest forecast and the primary published detention forecast did not beat a simple last-month baseline, and the experimental flow forecast was mixed. Each month was predicted using only earlier months, and these backtests are not reliable operational forecasts. Details are in the [methods guide](docs/methods.md).
 
-To get past the problem of too few months to judge, I also forecast arrests in all 50 states at once with a pooled (hierarchical) model that lets small, noisy states borrow strength from the rest. That gives 1,200 forecasts over 24 months. The pre-specified model had **7% more error** than each state's own last month, and its forecast of the national total had 32% more. It pulled states back toward their 2023–2024 levels just as arrests surged. A follow-up model in month-to-month changes, which cannot do that, came within 2% of the baseline but did not beat it.
+To get past the problem of too few months to judge, I also forecast arrests in all 50 states at once with a pooled (hierarchical) model that lets small, noisy states borrow strength from the rest. That gives 1,200 forecasts over 24 months. The main model had **7% more error** than each state's own last month, and its forecast of the national total had 32% more. It pulled states back toward their 2023–2024 levels just as arrests surged. A follow-up model in month-to-month changes, which cannot do that, came within 2% of the baseline but did not beat it.
 
 That is a result in its own right: month-to-month persistence accounts for nearly all the predictable movement in these series, and the shifts that matter, like the January 2025 policy change, arrive too abruptly for any model trained on the past to anticipate.
 

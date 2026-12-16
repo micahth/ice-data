@@ -48,7 +48,7 @@ two-way fixed-effects event study under staggered adoption). Cohorts are average
 by size. Intervals come from 1,999 bootstrap resamples of states, drawn separately
 from adopters and non-adopters; this handles single-state cohorts such as Texas.
 
-Written down before running: the adoption rule, the outcomes (log arrest rate,
+The main specification: the adoption rule, the outcomes (log arrest rate,
 unemployment, log violent and property crime), the pre-trend test (event times −12
 to −2 jointly zero) and the headline summary (average of event times 0 to +6).
 One change was made after the first run: the first version used a regression
@@ -74,7 +74,7 @@ failing its pre-trend test, now passes it.
 | Violent crime rate (log points ×100) | −4.6 [−15.2, 3.8] | 13.2 | 0.61 |
 | Property crime rate (log points ×100) | 4.0 [−3.8, 12.4] | 11.6 | 0.74 |
 
-The pre-specified sensitivity check dates adoption to a state's tenth agreement,
+The sensitivity check dates adoption to a state's tenth agreement,
 which only 18 states reach; states with fewer agreements count as non-adopters. Its
 pre-trend tests pass, the closest call being unemployment (p = 0.06), and it also
 finds no detectable change:
@@ -99,7 +99,7 @@ None beat it by a margin larger than chance.
 **State forecasts.** A pooled model forecasts arrests in all 50 states each month:
 log arrests on last month's value and last month's national growth, with a random
 intercept for each state, so small states are partly pulled toward the panel. The
-model, baseline and metrics were fixed before the backtest. Over 24 months (1,200
+model, baseline and metrics were not tuned on backtest results. Over 24 months (1,200
 state forecasts, March 2024–February 2026) its mean absolute log error was 6.7%
 above each state's own last month, and its national total error was 32% above.
 Because errors in one month are correlated across states, tests use one averaged
@@ -109,7 +109,7 @@ after seeing that result and labelled as such, came within 2% of the baseline.
 It uses the Nelder–Mead optimizer to avoid unstable singular-covariance fits at
 the zero-variance boundary; convergence status is recorded with each fit.
 The first forecast month moved from February to March 2024 so both models share
-the same months; the pre-specified model's result was unchanged.
+the same months; the main model's result was unchanged.
 
 ## Exploratory state regressions
 

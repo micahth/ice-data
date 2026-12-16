@@ -1,6 +1,6 @@
 # ICE Arrests and Detention, 2023–2026
 
-**[Open the live dashboard →](https://micahth-ice-data.streamlit.app)** Explore arrest records by state or ICE area, period and measure. No install needed.
+**[Open the live dashboard →](https://micahth-ice-data.streamlit.app)** Explore arrest records by state or ICE area, period and measure. No install needed. It sleeps when no one has used it for a while. If you see a sleep page, click the wake-up button and allow about four minutes.
 
 [![Dashboard screenshot: share of 2025–26 ICE arrest records by state, led by Texas](docs/dashboard.png)](https://micahth-ice-data.streamlit.app)
 
@@ -9,7 +9,7 @@
 1. **Arrests nearly tripled.** Recorded arrests rose from 110,108 in 2024 to 317,032 in 2025.
 2. **The mix shifted toward people without convictions.** The convicted-criminal share of arrest records fell from 43.0% to 33.1%, even as convicted-criminal records per day doubled (154.2 to 301.4).
 3. **Long detention stays became more common.** Half of stays still ended within about four weeks, but 18.7% of stays begun in 2025 lasted past 90 days, up from 14.2% in 2024.
-4. **Deputizing local police did not show up in the outcomes.** In a pre-specified event study, the 36 states that signed 287(g) task-force agreements in 2025 saw no detectable change in ICE arrests, unemployment or crime relative to the 14 states that did not. The arrest estimate rules out a rise larger than about 17%.
+4. **Deputizing local police did not show up in the outcomes.** In an event study, the 36 states that signed 287(g) task-force agreements in 2025 saw no detectable change in ICE arrests, unemployment or crime relative to the 14 states that did not. The arrest estimate rules out a rise larger than about 17%.
 5. **Last month's value was the hardest forecast to beat.** A pooled model of all 50 states, tested on 1,200 forecasts, had 7% more error than repeating each state's last month. Persistence, not learnable dynamics, drives these series.
 
 *These are records, not people, and the state results describe what changed, not proof of cause. [Methods](docs/methods.md) lists the caveats for each finding.*
@@ -20,7 +20,8 @@
 |---|---|
 | **Data** | 713,464 ICE arrest records (656,919 after cleaning) and about 3.4 GB of detention stay records, January 2023–March 2026; a 50-state × 38-month panel (1,900 state-months) with unemployment and crime; 3,257 dated 287(g) agreements |
 | **Techniques** | Staggered-adoption event study, two-way fixed-effects panel regression, Kaplan–Meier survival analysis, mixed-effects (hierarchical) forecasting, autoregressive and ETS time-series models, SQL in DuckDB |
-| **Validation** | Designs written down before running, pre-trend tests, state-resampling bootstrap, rolling-origin backtests against a naive forecast with Diebold–Mariano tests, censoring sensitivity checks, checksum-pinned inputs, 170+ automated tests in CI |
+| **Where to look** | If you open one file, make it [`analysis/event_study_287g.py`](analysis/event_study_287g.py) (staggered-adoption event study with a state bootstrap). Then [`analysis/survival.py`](analysis/survival.py) (Kaplan–Meier stay lengths with censoring) and [`analysis/forecast_states.py`](analysis/forecast_states.py) (pooled state forecasts backtested against last month) |
+| **Validation** | Pre-trend tests, state-resampling bootstrap, rolling-origin backtests against a naive forecast with Diebold–Mariano tests, censoring sensitivity checks, checksum-pinned inputs, 170+ automated tests in CI |
 
 ![Event study: arrests, unemployment and crime around each state's first 2025 287(g) task-force agreement](analysis/figures/fig8_287g_event_study.png)
 

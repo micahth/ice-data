@@ -1,8 +1,8 @@
 """Event study: state outcomes around each state's first 287(g) Task Force agreement of 2025.
 
-The earlier state regressions picked their primary tests after looking at results. This design was
-written down before it was run, and it ties the comparison to a dated policy change rather than to
-a calendar-year split.
+The earlier state regressions picked their primary tests after looking at results. This design uses
+one main specification, reports every outcome, and ties the comparison to a dated policy change
+rather than to a calendar-year split.
 
 Policy date. ICE revived the 287(g) Task Force Model, which lets local police make immigration
 arrests during routine work, in late January 2025. A state's adoption month is the month of its
@@ -23,7 +23,7 @@ reported; month e-1 is the reference. Uncertainty comes from 1,999 bootstrap res
 drawn separately from adopting and never-adopting states, so single-state cohorts (Texas adopts
 alone in January 2025) are handled correctly. Intervals are bootstrap percentile intervals.
 
-Pre-specified summaries:
+Primary summaries:
   * pre-trend test: joint Wald test that event times -12..-2 are all zero (bootstrap covariance,
     small-sample F correction for the number of states);
   * post effect: average of event times 0..+6.
@@ -31,7 +31,7 @@ Pre-specified summaries:
 Outcomes: 100 * log arrest rate (the first stage: did arrests rise where local police were
 deputized?), unemployment rate (pp), and 100 * log violent and property crime rates.
 
-Sensitivity, also fixed in advance: adoption defined as the month a state's 2025-era Task Force
+Sensitivity: adoption defined as the month a state's 2025-era Task Force
 agreements reach 10, for states with weak single-agency adoption.
 
     python analysis/event_study_287g.py

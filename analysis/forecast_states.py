@@ -4,7 +4,7 @@ The national forecasts have 14-57 evaluation months, too few to separate a small
 Forecasting all 50 states at once gives 50 forecasts per month, and a model that pools across
 states can borrow strength: small, noisy states lean on what the panel as a whole is doing.
 
-Model (fixed before the first backtest was run; nothing below was tuned on backtest results):
+Model (nothing below was tuned on backtest results):
 
     y[s,t] = log(arrests[s,t] + 1)
     y[s,t] = b0 + rho * y[s,t-1] + gamma * g[t-1] + u[s] + e[s,t],    u[s] ~ N(0, tau^2)

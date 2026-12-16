@@ -256,7 +256,7 @@ def test_event_study_documentation_matches_generated_table():
                 f"| {row.pretrend_p:.2f} |").replace("-", "−")
         assert cell in report
         assert f"| {row.post_mde:.{digits}f} |" in methods
-        assert row.pretrend_p > 0.05  # the pre-registered design is only reported because pre-trends pass
+        assert row.pretrend_p > 0.05  # the main design is only reported because pre-trends pass
     arrests = primary.loc["log_arrest_rate"]
     upper_pct = round(100 * (np.exp(arrests.post_ci_high / 100) - 1))
     for text in (report, (REPO / "README.md").read_text()):
