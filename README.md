@@ -1,4 +1,4 @@
-# ICE Arrests and Detention, 2023–2026
+# U.S. Immigration and Customs Enforcement (ICE) Arrests and Detention, 2023–2026
 
 **[Open the live dashboard →](https://micahth-ice-data.streamlit.app)** Explore arrest records by state or ICE area, period and measure. No install needed. A scheduled visit keeps it awake. If you see a sleep page anyway, click the wake-up button and allow about four minutes.
 
