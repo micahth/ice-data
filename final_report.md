@@ -53,20 +53,20 @@ Section 287(g) lets ICE deputize local police. In late January 2025 ICE revived 
 
 | Outcome | Average change, months 0–6 [95% CI] | Pre-trend test p |
 |---|---|---:|
-| Arrest rate (log points ×100) | −2.6 [−21.3, 16.1] | 0.61 |
-| Unemployment rate (percentage points) | −0.01 [−0.13, 0.12] | 0.85 |
-| Violent crime rate (log points ×100) | −4.6 [−15.8, 3.6] | 0.44 |
-| Property crime rate (log points ×100) | 4.0 [−4.2, 14.0] | 0.65 |
+| Arrest rate (log points ×100) | −2.6 [−21.1, 16.0] | 0.70 |
+| Unemployment rate (percentage points) | −0.01 [−0.12, 0.11] | 0.86 |
+| Violent crime rate (log points ×100) | −4.6 [−15.2, 3.8] | 0.61 |
+| Property crime rate (log points ×100) | 4.0 [−3.8, 12.4] | 0.74 |
 
 Before adoption, adopting and non-adopting states moved together on every outcome, which is what makes the comparison credible. After adoption they kept moving together. The arrest estimate rules out an increase larger than about 17% in the first seven months, and the unemployment estimate rules out a change larger than about an eighth of a percentage point either way.
 
-The likeliest reading is that the 2025 surge was driven nationally: ICE arrests rose about as fast in states without local agreements, including through large federal operations in non-adopting states. The design measures adoption, not how many agencies signed or how active they were. A sensitivity check that waits until a state has ten agreements is uninformative because its unemployment pre-trend fails (see [methods](docs/methods.md#287g-event-study)).
+The likeliest reading is that the 2025 surge was driven nationally: ICE arrests rose about as fast in states without local agreements, including through large federal operations in non-adopting states. The design measures adoption, not how many agencies signed or how active they were. A sensitivity check that dates adoption to a state's tenth agreement, which only 18 states reach, also passes its pre-trend tests and also finds no detectable change (see [methods](docs/methods.md#287g-event-study)).
 
 ## Forecasting
 
 The simplest possible forecast, that next month will look like this month, did at least as well as anything I built. The arrest forecast and the primary published detention forecast did not beat a simple last-month baseline, and the experimental flow forecast was mixed. Each month was predicted using only earlier months, and these backtests are not reliable operational forecasts. Details are in the [methods guide](docs/methods.md).
 
-To get past the problem of too few months to judge, I also forecast arrests in all 50 states at once with a pooled (hierarchical) model that lets small, noisy states borrow strength from the rest. That gives 1,200 forecasts over 24 months. The pre-specified model had **7% more error** than each state's own last month, and its forecast of the national total had 32% more. It pulled states back toward their 2023–2024 levels just as arrests surged. A follow-up model in month-to-month changes, which cannot do that, came within 1% of the baseline but did not beat it.
+To get past the problem of too few months to judge, I also forecast arrests in all 50 states at once with a pooled (hierarchical) model that lets small, noisy states borrow strength from the rest. That gives 1,200 forecasts over 24 months. The pre-specified model had **7% more error** than each state's own last month, and its forecast of the national total had 32% more. It pulled states back toward their 2023–2024 levels just as arrests surged. A follow-up model in month-to-month changes, which cannot do that, came within 2% of the baseline but did not beat it.
 
 That is a result in its own right: month-to-month persistence accounts for nearly all the predictable movement in these series, and the shifts that matter, like the January 2025 policy change, arrive too abruptly for any model trained on the past to anticipate.
 

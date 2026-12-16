@@ -59,16 +59,34 @@ pre-trend test rejected flat pre-trends in 25% of synthetic panels, so the test 
 uses a small-sample F correction for the number of states (about 5% in the same
 check).
 
+A second correction came after code review. The bootstrap had kept each cohort's
+original size when averaging cohorts, so its draws did not match recomputing the
+estimator on the resampled states. Each draw now weights cohorts by their resampled
+sizes. Point estimates are unchanged, intervals moved slightly, and the simulation
+check still holds its size (2.5% of 40 synthetic panels). The correction did change
+one earlier conclusion: the ten-agreement sensitivity check, previously reported as
+failing its pre-trend test, now passes it.
+
 | Outcome | Months 0–6 average [95% CI] | Smallest detectable effect | Pre-trend p |
 |---|---|---:|---:|
-| Arrest rate (log points ×100) | −2.6 [−21.3, 16.1] | 26.4 | 0.61 |
-| Unemployment rate (pp) | −0.01 [−0.13, 0.12] | 0.17 | 0.85 |
-| Violent crime rate (log points ×100) | −4.6 [−15.8, 3.6] | 13.6 | 0.44 |
-| Property crime rate (log points ×100) | 4.0 [−4.2, 14.0] | 12.9 | 0.65 |
+| Arrest rate (log points ×100) | −2.6 [−21.1, 16.0] | 26.5 | 0.70 |
+| Unemployment rate (pp) | −0.01 [−0.12, 0.11] | 0.17 | 0.86 |
+| Violent crime rate (log points ×100) | −4.6 [−15.2, 3.8] | 13.2 | 0.61 |
+| Property crime rate (log points ×100) | 4.0 [−3.8, 12.4] | 11.6 | 0.74 |
 
-The pre-specified sensitivity check dates adoption to a state's tenth agreement.
-Only 18 states reach ten, and its pre-trend test fails for unemployment (p = 0.006)
-and is borderline for violent crime (p = 0.06), so it is not informative. Full results:
+The pre-specified sensitivity check dates adoption to a state's tenth agreement,
+which only 18 states reach; states with fewer agreements count as non-adopters. Its
+pre-trend tests pass, the closest call being unemployment (p = 0.06), and it also
+finds no detectable change:
+
+| Outcome, tenth-agreement check | Months 0–6 average [95% CI] | Pre-trend p |
+|---|---|---:|
+| Arrest rate (log points ×100) | −7.1 [−22.6, 7.7] | 0.78 |
+| Unemployment rate (pp) | 0.01 [−0.10, 0.11] | 0.06 |
+| Violent crime rate (log points ×100) | 1.1 [−4.1, 6.9] | 0.26 |
+| Property crime rate (log points ×100) | −2.6 [−5.7, 1.2] | 0.55 |
+
+Full results:
 `event_study_287g_summary.csv` and `event_study_287g_paths.csv` in `analysis/results/`.
 
 ### Forecasts
@@ -87,7 +105,9 @@ above each state's own last month, and its national total error was 32% above.
 Because errors in one month are correlated across states, tests use one averaged
 loss per month (Diebold–Mariano, p = 0.19 over the full period, p = 0.05 from 2025
 on, both favouring the baseline). A follow-up in month-to-month changes, specified
-after seeing that result and labelled as such, came within 1.2% of the baseline.
+after seeing that result and labelled as such, came within 2% of the baseline.
+It uses the Nelder–Mead optimizer to avoid unstable singular-covariance fits at
+the zero-variance boundary; convergence status is recorded with each fit.
 The first forecast month moved from February to March 2024 so both models share
 the same months; the pre-specified model's result was unchanged.
 
@@ -181,7 +201,9 @@ python analysis/06_figures.py
 ```
 
 The event study and state forecasts also run from committed tables
-(`python analysis/event_study_287g.py`, `python analysis/forecast_states.py`).
+(`python analysis/event_study_287g.py`, `python analysis/forecast_states.py`), and
+CI reruns them on every pull request to confirm that the committed results still
+match the code (`python analysis/check_results_current.py`).
 Regenerating the other tables requires roughly 3.4 GB of raw CSVs. See
 [full reproduction](reproduction.md#reproduce-published-results).
 

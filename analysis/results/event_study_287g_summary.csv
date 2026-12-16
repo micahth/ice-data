@@ -1,9 +1,9 @@
 definition,inference_family,outcome_key,outcome,n_state_months,n_states,n_adopting_states,n_never_states,post_avg_0_6,post_se,post_ci_low,post_ci_high,post_p,post_mde,pretrend_wald,pretrend_F,pretrend_df,pretrend_p,n_boot
-first_agreement,primary,log_arrest_rate,Arrest rate (log points ×100),1900,50,36,14,-2.5647,9.4382,-21.3239,16.0561,0.7929,26.4422,11.5068,0.8326,11,0.6094,1999
-first_agreement,primary,unemp,Unemployment rate (pp),1850,50,36,14,-0.007,0.0614,-0.1278,0.1167,0.916,0.1721,7.7619,0.5616,11,0.8474,1999
-first_agreement,primary,log_violent,Violent crime rate (log points ×100),1710,45,32,13,-4.5642,4.8542,-15.8044,3.6185,0.3422,13.5996,14.775,1.0379,11,0.4367,1999
-first_agreement,primary,log_property,Property crime rate (log points ×100),1672,44,32,12,4.0406,4.6043,-4.1829,13.9853,0.3657,12.8994,11.2724,0.7864,11,0.6514,1999
-tenth_agreement,sensitivity,log_arrest_rate,Arrest rate (log points ×100),1900,50,18,32,-7.1137,7.1279,-20.918,6.8062,0.3167,19.9698,13.2321,0.9574,11,0.4992,1999
-tenth_agreement,sensitivity,unemp,Unemployment rate (pp),1850,50,18,32,0.0096,0.0525,-0.097,0.11,0.8454,0.1471,41.0064,2.9671,11,0.006,1999
-tenth_agreement,sensitivity,log_violent,Violent crime rate (log points ×100),1710,45,17,28,1.0676,2.4033,-2.734,6.7573,0.6408,6.7332,28.9097,2.0308,11,0.0562,1999
-tenth_agreement,sensitivity,log_property,Property crime rate (log points ×100),1672,44,17,27,-2.5969,1.6802,-5.4644,1.2168,0.1096,4.7073,18.6751,1.3029,11,0.2662,1999
+first_agreement,primary,log_arrest_rate,Arrest rate (log points ×100),1900,50,36,14,-2.5647,9.4528,-21.1411,16.0095,0.7979,26.4831,10.1743,0.7362,11,0.6978,1999
+first_agreement,primary,unemp,Unemployment rate (pp),1850,50,36,14,-0.007,0.0598,-0.1245,0.1116,0.913,0.1676,7.5509,0.5464,11,0.8589,1999
+first_agreement,primary,log_violent,Violent crime rate (log points ×100),1710,45,32,13,-4.5642,4.7175,-15.1521,3.8391,0.3132,13.2165,11.7746,0.8271,11,0.6147,1999
+first_agreement,primary,log_property,Property crime rate (log points ×100),1672,44,32,12,4.0406,4.1446,-3.8179,12.4274,0.3157,11.6115,9.8816,0.6894,11,0.7387,1999
+tenth_agreement,sensitivity,log_arrest_rate,Arrest rate (log points ×100),1900,50,18,32,-7.1137,7.698,-22.6463,7.6928,0.3587,21.567,8.8934,0.6435,11,0.7805,1999
+tenth_agreement,sensitivity,unemp,Unemployment rate (pp),1850,50,18,32,0.0096,0.0515,-0.0953,0.112,0.8464,0.1443,26.729,1.934,11,0.0644,1999
+tenth_agreement,sensitivity,log_violent,Violent crime rate (log points ×100),1710,45,17,28,1.0676,2.7791,-4.0693,6.8795,0.6993,7.7861,18.813,1.3216,11,0.2552,1999
+tenth_agreement,sensitivity,log_property,Property crime rate (log points ×100),1672,44,17,27,-2.5969,1.7766,-5.6709,1.2194,0.1341,4.9775,12.914,0.901,11,0.5496,1999

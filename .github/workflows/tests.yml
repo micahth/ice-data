@@ -57,3 +57,11 @@ jobs:
         env:
           # Non-interactive matplotlib backend for headless runners.
           MPLBACKEND: Agg
+
+      # The tests compare the docs with committed result tables, so they
+      # cannot see a code change that leaves those tables out of date.
+      # Rerun the analyses that need no raw data and compare (about 1 minute).
+      - name: Check committed results match the code
+        run: python analysis/check_results_current.py
+        env:
+          MPLBACKEND: Agg

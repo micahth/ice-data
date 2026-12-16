@@ -74,3 +74,54 @@ def test_state_forecast_reads_only_the_past():
     last = predictions[(predictions.month == target) & (predictions.model == "last_month")].set_index("state")
     pd.testing.assert_series_equal(last.forecast, wide.iloc[14].rename("forecast"), check_names=False)
     assert (predictions.forecast >= 0).all()
+
+
+def test_state_forecast_difference_model_at_variance_boundary():
+    import statsmodels.formula.api as smf
+
+    history = fs.load_panel().loc[:"2025-03"]
+    predictions, params = fs.predict(history)
+    history = history.rename_axis(index="month", columns="state")
+    _, logy, growth = fs._training_rows(history)
+    change = logy.diff()
+    rows = pd.DataFrame({"dy": change.stack(future_stack=True),
+                         "dy_lag": change.shift().stack(future_stack=True)}).reset_index()
+    rows["g_lag"] = rows.month.map(growth.shift())
+    pooled = smf.ols("dy ~ dy_lag + g_lag", rows.dropna()).fit().params
+    expected = np.expm1(logy.iloc[-1] + pooled["Intercept"] + pooled["dy_lag"] * change.iloc[-1]
+                        + pooled["g_lag"] * growth.iloc[-1]).clip(lower=0)
+
+    np.testing.assert_allclose(predictions.hierarchical_ar_diff, expected, rtol=1e-5, atol=1e-5)
+    assert params["diff_fit_status"] == "ok"
+
+
+def test_bootstrap_weights_equal_recomputing_on_resampled_states(monkeypatch):
+    """A draw's state counts must give the same paths as duplicating those states in the panel."""
+    panel, adoption = _synthetic_panel(effect=5.0, seed=4)
+    wide = panel.pivot(index="state", columns="month", values="y").sort_index()
+    months, states = list(wide.columns), wide.index
+    adopt = adoption.reindex(states)
+    cohort_months = sorted(adopt.dropna().unique())
+    pos = [months.index(e) for e in cohort_months]
+
+    rng = np.random.default_rng(9)
+    counts = rng.integers(0, 4, len(states)).astype(float)
+    counts[[0, len(states) - 1]] = 1  # keep at least one adopter and one never-adopter
+    Y, never = wide.to_numpy(), adopt.isna().to_numpy()
+    cohorts = [(adopt == e).to_numpy() for e in cohort_months]
+    weighted = es._att_paths(Y, pos, cohorts, never, counts)
+
+    rows = np.repeat(np.arange(len(states)), counts.astype(int))
+    duplicated = es._att_paths(Y[rows], pos, [c[rows] for c in cohorts], never[rows], np.ones(len(rows)))
+    for lag in weighted:
+        assert weighted[lag] == pytest.approx(duplicated[lag], nan_ok=True)
+
+
+def test_cohort_count_ignores_cohorts_without_data():
+    months = 8
+    Y = np.arange(4 * months, dtype=float).reshape(4, months)
+    Y[1, :] = np.nan  # the only state in the second cohort has no outcome data
+    cohorts = [np.array([True, False, False, False]), np.array([False, True, False, False])]
+    never = np.array([False, False, True, True])
+    _, counts = es._att_paths(Y, [3, 3], cohorts, never, np.ones(4), return_counts=True)
+    assert counts[0] == 1

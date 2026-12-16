@@ -279,3 +279,21 @@ def test_state_forecast_documentation_matches_generated_table():
     assert f"p = {row.state_dm_p:.2f}" in methods
     assert f"had {pct}% more error" in (REPO / "README.md").read_text()
     assert (full.drop(index="last_month").state_relative_to_last_month > 1).all()
+    assert full.loc["hierarchical_ar_diff", "state_relative_to_last_month"] < 1.02
+    assert "within 2% of the baseline" in report and "within 2% of the baseline" in methods
+
+
+def test_event_study_sensitivity_documentation_matches_generated_table():
+    summary = pd.read_csv(REPO / "analysis/results/event_study_287g_summary.csv")
+    tenth = summary.loc[summary.definition == "tenth_agreement"].set_index("outcome_key")
+    methods = (REPO / "docs/methods.md").read_text()
+    for key, digits in [("log_arrest_rate", 1), ("unemp", 2), ("log_violent", 1), ("log_property", 1)]:
+        row = tenth.loc[key]
+        cell = (f"{row.post_avg_0_6:.{digits}f} [{row.post_ci_low:.{digits}f}, {row.post_ci_high:.{digits}f}] "
+                f"| {row.pretrend_p:.2f} |").replace("-", "−")
+        assert cell in methods
+    passes = (tenth.pretrend_p > 0.05).all()
+    report = (REPO / "final_report.md").read_text()
+    assert passes == ("also passes its pre-trend tests" in report)
+    assert passes != ("not informative" in methods)
+    assert int(tenth.loc["log_arrest_rate", "n_adopting_states"]) == 18

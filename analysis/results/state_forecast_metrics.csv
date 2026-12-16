@@ -1,7 +1,7 @@
 model,specified,period,n_months,n_state_forecasts,state_mean_abs_log_error,state_relative_to_last_month,months_model_better,states_model_better,small_state_mean_abs_log_error,state_dm_stat,state_dm_p,national_mae,national_mape,national_relative_to_last_month,national_dm_stat,national_dm_p
 last_month,before backtest,full,24,1200,0.2651,1.0,0,0,0.3309,,,2517.4583,12.1523,1.0,,
 hierarchical_ar,before backtest,full,24,1200,0.2828,1.067,13,15,0.332,-1.3442,0.192,3313.1975,15.0875,1.3161,-1.4779,0.153
-hierarchical_ar_diff,after first results,full,24,1200,0.2682,1.0119,12,18,0.3309,-0.3588,0.723,2685.7338,12.9091,1.0668,-1.049,0.3051
+hierarchical_ar_diff,after first results,full,24,1200,0.2694,1.0165,12,19,0.3308,-0.4744,0.6397,2748.0632,13.3125,1.0916,-1.2224,0.2339
 last_month,before backtest,2025_on,14,700,0.2762,1.0,0,0,0.3153,,,3807.0714,15.0341,1.0,,
 hierarchical_ar,before backtest,2025_on,14,700,0.3191,1.1552,6,10,0.3346,-2.1616,0.0499,5195.2939,20.5022,1.3646,-1.5306,0.1498
-hierarchical_ar_diff,after first results,2025_on,14,700,0.2886,1.0446,7,16,0.3253,-0.8901,0.3896,4068.9731,16.3258,1.0688,-1.0368,0.3187
+hierarchical_ar_diff,after first results,2025_on,14,700,0.2899,1.0494,7,14,0.3268,-0.9284,0.3701,4132.098,16.5606,1.0854,-1.092,0.2947
