@@ -18,8 +18,8 @@ import pandas as pd
 import statsmodels.formula.api as smf
 from scipy import stats
 
-from arrest_common import ARREST_END, ARREST_START, clean_arrests, load_arrests
-from geo_common import RESULTS, STATE_ABBR, fetch, require_columns
+from lib.arrest_common import ARREST_END, ARREST_START, clean_arrests, load_arrests
+from lib.geo_common import RESULTS, STATE_ABBR, fetch, require_columns
 
 FIRST_MONTH = pd.Period(ARREST_START, "M")
 # March 2026 has only 10 observed arrest days, so the panel stops at February.

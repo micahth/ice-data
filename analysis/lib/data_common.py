@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 CSV_INPUTS = {
     "arrests": ["arrests_2026-07-24.csv"],
     "detention-stays": ["detention_stays_2026-07-24_part1.csv", "detention_stays_2026-07-24_part2.csv"],

@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from figure_common import (
+from lib.figure_common import (
     OLD_COLOR,
     NEW_COLOR,
     plot_calendar_month_arrests,

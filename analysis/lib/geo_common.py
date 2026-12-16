@@ -25,7 +25,8 @@ import subprocess
 import numpy as np
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+LIB = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(LIB)  # analysis/
 REPO = os.path.dirname(HERE)
 CACHE = os.environ.get("GEO_CACHE", os.path.join(HERE, ".cache"))
 RESULTS = os.path.join(HERE, "results")
@@ -34,7 +35,7 @@ os.makedirs(RESULTS, exist_ok=True)
 
 # sha256 + byte size pinned to the revisions below, so a corrupt, truncated or
 # silently re-pointed upstream file is rejected instead of flowing into results.
-with open(os.path.join(HERE, "geo_checksums.json")) as _manifest:
+with open(os.path.join(LIB, "geo_checksums.json")) as _manifest:
     _CHECKSUMS = json.load(_manifest)
 SOURCE_CHECKSUMS = _CHECKSUMS["sources"]
 POP_SHARD_CHECKSUMS = _CHECKSUMS["pop_shards"]

@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "analysis"))
-from ice_lib import adp, annualize, build_intervals, censoring_sensitivity, interval_diagnostics, overlap_days, window_days  # noqa: E402
+from lib.ice_lib import adp, annualize, build_intervals, censoring_sensitivity, interval_diagnostics, overlap_days, window_days  # noqa: E402
 
 T = pd.Timestamp
 CUTOFF = T("2026-03-11")

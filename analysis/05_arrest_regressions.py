@@ -18,10 +18,10 @@ import pandas as pd
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
-from geo_common import RESULTS, STATE_ABBR
-from arrest_common import clean_arrests, load_arrests
+from lib.geo_common import RESULTS, STATE_ABBR
+from lib.arrest_common import clean_arrests, load_arrests
 from arrest_lag import lagged_arrest_regressions
-from regression_common import CONTROLS, coefficient, fit, primary_bh, require_control_coverage
+from lib.regression_common import CONTROLS, coefficient, fit, primary_bh, require_control_coverage
 
 
 def main():

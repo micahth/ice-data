@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from arrest_common import ARREST_END, ARREST_START, load_arrests
+from lib.arrest_common import ARREST_END, ARREST_START, load_arrests
 
 REPO = Path(__file__).resolve().parents[1]
 INPUT_COLUMNS = ["apprehension_date", "duplicate_drop_row"]

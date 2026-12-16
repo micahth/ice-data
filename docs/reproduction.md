@@ -35,7 +35,7 @@ hydrate the arrest CSV first, then run `PYTHONPATH=analysis python -m arrest_cle
 
 The published analysis uses the six July 24, 2026 CSVs listed with hashes,
 sizes and an immutable source revision in the
-[input manifest](../analysis/published_inputs.json). The default downloader
+[input manifest](../analysis/tools/published_inputs.json). The default downloader
 fetches and verifies all six files, including the two detention-stay inputs
 needed for the record-level detention-flow experiment; all inputs total about
 3.42 GB. Use at least 8 GB RAM and 8 GB free disk; secondary inputs also
@@ -43,7 +43,7 @@ require network access. For the forecast stage, install Docker and use a local
 Linux AMD64 container (the pinned image and wheels target `linux/amd64`).
 
 ```bash
-python analysis/download_data.py
+python analysis/tools/download_data.py
 docker build --platform linux/amd64 -t ice-data-forecast analysis/forecast-container
 unset ICE_DATA_DIR
 PYTHONPATH=analysis python analysis/reproduce.py --forecast-image ice-data-forecast --work-dir /tmp/ice-reproduction
@@ -78,7 +78,7 @@ Alternatively, hydrate and verify the same LFS objects:
 ```bash
 git lfs install
 git lfs pull --include="data/arrests_2026-07-24.csv,data/detention_stints*.csv,data/detention_stays_2026-07-24_part*.csv" --exclude=""
-python analysis/download_data.py --verify-only
+python analysis/tools/download_data.py --verify-only
 ```
 
 For manual regeneration, which overwrites working-tree outputs:
@@ -92,7 +92,7 @@ python analysis/04_arrest_locations.py
 python analysis/05_arrest_regressions.py
 python analysis/state_month_panel.py
 python analysis/forecast_arrests.py
-python analysis/download_official_adp.py
+python analysis/tools/download_official_adp.py
 python analysis/audit_detention_intervals.py
 python analysis/07_monthly_adp.py
 python analysis/forecast_adp.py
@@ -104,7 +104,7 @@ Arrests are observed through March 10, 2026; detention is observed through
 March 11. March 11 has one arrest and is excluded as a partial day; a stray
 September 2026 arrest is also excluded.
 
-The alternative `python analysis/download_data.py --source alternative` fetches
+The alternative `python analysis/tools/download_data.py --source alternative` fetches
 a pinned July 6 parquet revision, not the published CSVs. Set
 `ICE_DATA_DIR="$PWD/data/raw"` to use it; it cannot reproduce published numbers.
 The DuckDB alternative is
@@ -119,7 +119,7 @@ Forecasts are run with `python analysis/forecast_arrests.py` and
 streamlit run analysis/dashboard.py --browser.gatherUsageStats=false
 ```
 
-The dashboard reads committed aggregate tables; no individual records are needed. A hosted copy runs at <https://micahth-ice-data.streamlit.app> (Streamlit Community Cloud, Python 3.11, dependencies in `analysis/requirements.txt`).
+The dashboard reads committed aggregate tables; no individual records are needed. A hosted copy runs at <https://micahth-ice-data.streamlit.app> (Streamlit Community Cloud, Python 3.11, dependencies in `analysis/requirements.txt`). Community Cloud puts apps to sleep after about 12 hours without a visitor, so the [keep-awake workflow](../.github/workflows/keep-dashboard-awake.yml) opens the app in a headless browser every six hours and presses the wake-up button if the sleep page is showing.
 
 ## Design rationale
 
@@ -291,7 +291,7 @@ correlation within states, but not for correlation between neighboring states.
 
 ### Exact published inputs
 
-The machine-readable [manifest](../analysis/published_inputs.json) pins repository
+The machine-readable [manifest](../analysis/tools/published_inputs.json) pins repository
 `micahth/ice-data` revision `567f05f1c5bcda7fb43163487a8bd6eb8c8067eb`.
 These SHA-256 values are the Git LFS object IDs of the CSV contents, not hashes
 of the small pointer files:
@@ -333,6 +333,8 @@ without downloading records; the full raw-data check is a separate command.
 
 Use the [reproduction commands](#reproduce-published-results): run scripts `01`–`06` in order. `01` supplies inputs to `02` and `03`; `02` supplies the panel for `05`; `04` and `05` supply arrest tables for `06`. Each numbered script has a guarded `main()` entry point. `eda.py` is optional descriptive exploration of all stays sheets and the same arrest cohort, not a report generator.
 
+The analysis scripts sit at the top of `analysis/`. Shared helpers (`geo_common.py`, `ice_lib.py` and the other `*_common.py` modules) are in `analysis/lib/`, and the download and CI-check scripts are in `analysis/tools/`.
+
 | Script | Generated tables |
 |---|---|
 | `01_geo_detention_analysis.py` | `overall`, `detention_censoring_sensitivity`, `duration_observation_counts`, `by_state`, `by_region`, `by_cbsa*`, `by_operator`, geography/operator cross-tabs, facility classification/counts and population denominators |
@@ -343,8 +345,8 @@ Use the [reproduction commands](#reproduce-published-results): run scripts `01`�
 | `state_month_panel.py` | `state_month_panel`, `state_month_regressions` (run after `05`, which writes the detection-limit contrast it reuses) |
 | `event_study_287g.py` | `event_study_287g_summary`, `event_study_287g_paths`, `event_study_287g_adoption` (reads `state_month_panel` and `data/ice_287g_agreements.csv`) |
 | `forecast_states.py` | `state_forecast_backtest`, `state_forecast_metrics`, `state_forecast_fits` (reads `state_month_panel`) |
-| `check_results_current.py` | Nothing; reruns `event_study_287g.py` and `forecast_states.py` and fails if the committed CSVs differ (run in CI) |
-| `download_official_adp.py` | Pinned `data/ice_published_adp_monthly.csv`, `published_adp_revisions` |
+| `tools/check_results_current.py` | Nothing; reruns `event_study_287g.py` and `forecast_states.py` and fails if the committed CSVs differ (run in CI) |
+| `tools/download_official_adp.py` | Pinned `data/ice_published_adp_monthly.csv`, `published_adp_revisions` |
 | `audit_detention_intervals.py` | `detention_interval_audit` |
 | `07_monthly_adp.py` | `monthly_adp_records`, `adp_series_reconciliation` |
 | `forecast_arrests.py`, `forecast_adp.py`, `forecast_detention_flows.py` | Arrest, ADP, and experimental record-level flow backtests |
@@ -402,7 +404,7 @@ Diebold-Mariano comparisons use absolute and squared errors, a
 Harvey–Leybourne–Newbold correction, two-sided p-values and at least eight
 paired forecasts; they are descriptive and not multiplicity-adjusted.
 
-- **Two sources, never combined.** *Published* ADP is ICE's detention-management statistics as parsed by the Deportation Data Project (94 months, October 2018–July 2026; `data/ice_published_adp_monthly.csv`, refreshed with `python analysis/download_official_adp.py`, pinned and checksum-verified). *Records* ADP is computed from detention stints (January 2023–February 2026 after burn-in; `monthly_adp_records.csv`, from `07_monthly_adp.py`). Every forecast row carries its `source`.
+- **Two sources, never combined.** *Published* ADP is ICE's detention-management statistics as parsed by the Deportation Data Project (94 months, October 2018–July 2026; `data/ice_published_adp_monthly.csv`, refreshed with `python analysis/tools/download_official_adp.py`, pinned and checksum-verified). *Records* ADP is computed from detention stints (January 2023–February 2026 after burn-in; `monthly_adp_records.csv`, from `07_monthly_adp.py`). Every forecast row carries its `source`.
 - **Transfer-safe rule.** For the records series, each non-final stint ends no later than the next stint's book-in, the stay-end fallback applies only to the final stint, and overlapping intervals for one person are merged. The period ADP in `overall.csv` still uses the original rule. The Stage 1 audit finds the difference is small: clipping overlaps lowers monthly ADP by at most 0.0097%, 874 person-days across all months.
 - **Reconciliation.** Over the 38 common complete months, records ADP is below published ADP in every month, by a mean of 3.29% (about 1,550 ADP). The gap widens from about 2% in 2023 to about 5% from mid-2025, while month-over-month changes correlate at 0.998. The likely reasons (hold rooms and short stays, facility scope, snapshot timing, the open-stint policy, revisions) are not tested here.
 - **Design.** Baselines are last-month, seasonal-naive and a seasonal-naive-with-drift extra. Models, fixed before running, are log-AR(1), log-AR(1) with month dummies (36+ training months), damped-trend ETS on log ADP and, for records only, log-AR(1) with lagged log arrests. Each origin trains on past months only with an expanding window (36 initial months for published, 24 for records); partial months are excluded; a failed fit is kept as a row with a missing forecast and a `fit_status`. Nothing is tuned on backtest targets.

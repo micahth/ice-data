@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "analysis"))
-from adp_common import (derive_monthly_from_fytd, fiscal_year, fytd_check, fytd_revisions,  # noqa: E402
+from lib.adp_common import (derive_monthly_from_fytd, fiscal_year, fytd_check, fytd_revisions,  # noqa: E402
                         validate_monthly)
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "analysis", "data", "ice_published_adp_monthly.csv")
@@ -66,7 +66,7 @@ def test_committed_published_series_is_valid():
     assert (s["ice_adp"] + s["cbp_adp"] - s["adp"]).abs().max() < 1e-3
 
 
-from ice_lib import build_intervals, monthly_adp, transfer_safe_intervals  # noqa: E402
+from lib.ice_lib import build_intervals, monthly_adp, transfer_safe_intervals  # noqa: E402
 
 CUT = pd.Timestamp("2026-03-11")
 

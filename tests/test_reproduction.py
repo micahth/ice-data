@@ -6,8 +6,8 @@ import subprocess
 import pandas as pd
 import pytest
 
-import download_data
-from data_common import CSV_INPUTS
+from tools import download_data
+from lib.data_common import CSV_INPUTS
 import reproduce
 
 REPO = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ def test_reproduction_runs_adp_stages_after_their_inputs():
         "forecast_states.py",
         "arrest_cleaning.py",
         "forecast_arrests.py",
-        "download_official_adp.py",
+        "tools/download_official_adp.py",
         "audit_detention_intervals.py",
         "07_monthly_adp.py",
         "forecast_adp.py",

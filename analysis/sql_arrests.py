@@ -4,8 +4,8 @@ from pathlib import Path
 
 import duckdb
 
-from arrest_common import ARREST_DAYS, ARREST_END, ARREST_SPLIT, ARREST_START
-from data_common import CSV_INPUTS, REPO
+from lib.arrest_common import ARREST_DAYS, ARREST_END, ARREST_SPLIT, ARREST_START
+from lib.data_common import CSV_INPUTS, REPO
 
 SQL = Path(__file__).resolve().parent / "sql"
 

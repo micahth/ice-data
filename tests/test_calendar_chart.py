@@ -3,7 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from figure_common import forecast_scorecard, plot_calendar_month_arrests
+from lib.figure_common import forecast_scorecard, plot_calendar_month_arrests
 
 REPO = Path(__file__).resolve().parents[1]
 

@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 
 from audit_detention_intervals import load_stints
-from geo_common import CUTOFF, RESULTS
-from ice_lib import build_intervals, monthly_adp, transfer_safe_intervals
+from lib.geo_common import CUTOFF, RESULTS
+from lib.ice_lib import build_intervals, monthly_adp, transfer_safe_intervals
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIRST_TRUSTED_MONTH = "2023-01"  # conservative burn-in choice; see docs/reproduction.md

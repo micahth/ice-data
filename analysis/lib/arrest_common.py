@@ -8,7 +8,7 @@ ARREST_DAYS = {"old": (ARREST_SPLIT - ARREST_START).days, "new": (ARREST_END - A
 
 
 def load_arrests(columns=None):
-    from data_common import read_source
+    from lib.data_common import read_source
     return read_source("arrests", columns)
 
 

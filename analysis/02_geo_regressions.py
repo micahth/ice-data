@@ -17,10 +17,10 @@ import pandas as pd
 from scipy import stats
 from statsmodels.stats.multitest import multipletests
 
-from geo_common import (RESULTS, STATE_ABBR, fetch, load_county_pop, region_of, require_columns)
-from ice_lib import adp, build_intervals
-from geo_common import CUTOFF
-from regression_common import CONTROLS, coefficient, fit, primary_bh, republican_vote_share, require_control_coverage
+from lib.geo_common import (RESULTS, STATE_ABBR, fetch, load_county_pop, region_of, require_columns)
+from lib.ice_lib import adp, build_intervals
+from lib.geo_common import CUTOFF
+from lib.regression_common import CONTROLS, coefficient, fit, primary_bh, republican_vote_share, require_control_coverage
 
 
 def main():

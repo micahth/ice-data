@@ -3,7 +3,7 @@ import io
 
 import pytest
 
-import download_data
+from tools import download_data
 
 
 def test_download_checks_hash_and_atomically_replaces_file(tmp_path, monkeypatch):

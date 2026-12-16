@@ -1,6 +1,6 @@
 import pandas as pd
 
-import data_common
+from lib import data_common
 
 
 def test_csv_loader_reads_named_sources_from_data_directory(tmp_path, monkeypatch):

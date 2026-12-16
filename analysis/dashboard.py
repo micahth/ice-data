@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from arrest_common import ARREST_DAYS
+from lib.arrest_common import ARREST_DAYS
 
 RESULTS = Path(__file__).resolve().parent / "results"
 PERIODS = {

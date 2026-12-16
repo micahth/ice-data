@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import geo_common
+from lib import geo_common
 
 
 def test_geo_fetch_retries_and_rechecks_cached_sha256(tmp_path, monkeypatch):

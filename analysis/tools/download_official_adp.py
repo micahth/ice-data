@@ -11,10 +11,10 @@ from urllib.request import urlopen
 
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(__file__))
-from adp_common import fytd_check, fytd_revisions, reduce_monthly, validate_monthly  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from lib.adp_common import fytd_check, fytd_revisions, reduce_monthly, validate_monthly  # noqa: E402
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # analysis/
 REF = "5126c6e8482cb8d28d5a7704e96a9cab0df8b528"
 SOURCES = {
     "adp-and-stay-length-by-agency-monthly": (
