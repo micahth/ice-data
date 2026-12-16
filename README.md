@@ -36,3 +36,21 @@ A reproducible analysis of ICE arrest and detention records that runs from data 
 ## How to Cite
 
 Holmquist, M. (2026). *ICE arrests and detention, 2023–2026* [Computer software]. GitHub. https://github.com/micahth/ice-data
+
+### Data sources
+
+## Data Sources
+
+The arrest, detainer and detention records are U.S. government data. ICE released them under the Freedom of Information Act to the Deportation Data Project, which posts them publicly. Pinned copies of the other sources are listed in [docs/reproduction.md](docs/reproduction.md#sources-and-frozen-retrieval).
+
+- AH Datalytics. (n.d.). *Real-Time Crime Index* [Data set]. Retrieved November 10, 2026, from https://realtimecrimeindex.com/data/
+- Deportation Data Project. (n.d.). *ICE 287(g) agreements* (Commit 97f88f4) [Data set]. GitHub. https://github.com/deportationdata/ice-287g
+- Deportation Data Project. (2026). *Immigration and Customs Enforcement arrest, detainer and detention data* [Data set]. Retrieved July 24, 2026, from https://deportationdata.org/data/ice.html
+- Federal Bureau of Investigation. (n.d.). *Crime in the United States* [Data set]. Uniform Crime Reporting Program. Retrieved November 10, 2026, from https://catalog.data.gov/dataset/crime-in-the-united-states
+- U.S. Bureau of Economic Analysis. (n.d.). *SAGDP1: Real GDP by state* [Data set]. Retrieved November 10, 2026, from https://apps.bea.gov/itable/?ReqID=96&step=1
+- U.S. Bureau of Labor Statistics. (n.d.). *Local Area Unemployment Statistics* [Data set]. Retrieved November 10, 2026, from https://www.bls.gov/lau/data.htm
+- U.S. Census Bureau. (n.d.). *American Community Survey 5-year estimates, 2019–2023* [Data set]. Retrieved November 10, 2026, from https://www.census.gov/data/developers/data-sets/acs-5year/2023.html
+- U.S. Census Bureau. (n.d.). *Population Estimates Program* [Data set]. Retrieved November 10, 2026, from https://www.census.gov/programs-surveys/popest.html
+
+
+The Deportation Data Project releases its ICE and 287(g) data under CC0 (no rights reserved). The processing and analysis here are the author's own. Neither the Deportation Data Project nor any agency listed above is responsible for the conclusions.
